@@ -26,11 +26,6 @@
             line-height: 1.8;
             overflow-x: auto;
         }
-        .btn-example {
-            margin-right: 8px;
-            margin-bottom: 8px;
-            font-size: 0.88rem;
-        }
         .input-number {
             font-size: 1.25rem;
             font-weight: 600;
@@ -60,10 +55,6 @@
                     <h2 class="text-primary font-weight-bold">
                         <i class="fa fa-calculator" aria-hidden="true"></i> Suma Simb&oacute;lica Automatizada
                     </h2>
-                    <p class="text-muted">
-                        Ingrese dos n&uacute;meros naturales para sintetizar autom&aacute;ticamente la deducci&oacute;n formal calculacional
-                        paso a paso (utilizando el metateorema $M_9$ de $\lambda$-c&aacute;lculo y l&oacute;gica ecuacional).
-                    </p>
                 </div>
             </div>
 
@@ -87,27 +78,10 @@
                     </div>
 
                     <div class="row mt-4">
-                        <div class="col-12 d-flex justify-content-between align-items-center flex-wrap">
-                            <div class="mb-2">
-                                <span class="text-muted mr-2" style="font-size: 0.9rem;">Ejemplos r&aacute;pidos:</span>
-                                <button type="button" class="btn btn-outline-secondary btn-sm btn-example" onclick="setExample('341', '72')">
-                                    341 + 72 (Profesor)
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm btn-example" onclick="setExample('2', '4')">
-                                    2 + 4 (Simple)
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm btn-example" onclick="setExample('7', '5')">
-                                    7 + 5 (Acarreo)
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm btn-example" onclick="setExample('13', '24')">
-                                    13 + 24
-                                </button>
-                            </div>
-                            <div>
-                                <button type="submit" id="btnSubmit" class="btn btn-success btn-lg px-4 font-weight-bold">
-                                    <i class="fa fa-cogs" aria-hidden="true"></i> Generar Demostraci&oacute;n
-                                </button>
-                            </div>
+                        <div class="col-12 text-right">
+                            <button type="submit" id="btnSubmit" class="btn btn-success btn-lg px-4 font-weight-bold">
+                                <i class="fa fa-cogs" aria-hidden="true"></i> Generar Demostraci&oacute;n
+                            </button>
                         </div>
                     </div>
                 </form>
@@ -137,7 +111,6 @@
                     <h4 class="text-success font-weight-bold mb-0">
                         <i class="fa fa-check-circle" aria-hidden="true"></i> Demostraci&oacute;n Formal Generada
                     </h4>
-                    <span class="badge badge-success px-3 py-2" style="font-size: 0.9rem;">M&eacute;todo: By starting from one side (SL)</span>
                 </div>
                 <div class="proof-display-card" id="proofDisplayCard">
                     <div id="proofContent">
@@ -151,11 +124,6 @@
         <tiles:insertDefinition name="footer" />
 
         <script type="text/javascript">
-            function setExample(num1, num2) {
-                document.getElementById('sumando1').value = num1;
-                document.getElementById('sumando2').value = num2;
-            }
-
             // AJAX Submission handler for seamless interaction without full reload
             $(document).ready(function() {
                 $('#sumaForm').on('submit', function(e) {
