@@ -280,7 +280,10 @@ t1==t=t==t1 true==t1=t1 true = t2==t2     t1==(t2==t2) = (t1==t2)==t2           
                 aux = a1;
                 a1 = a2;
                 a2 = aux;
-                nDigits2 = nDigits;
+                int tmpDigits = nDigits;
+                nDigits = nDigits2;
+                nDigits2 = tmpDigits;
+                proof_ = FirstSymmetry;
             }
             int n = 0;
             String ctx = "";
@@ -357,7 +360,7 @@ t1==t=t==t1 true==t1=t1 true = t2==t2     t1==(t2==t2) = (t1==t2)==t2           
             for (int k = 0; k <= n; k++)
                 L = (k==0?"":ctxtStack[n-k+1])+(k==0?"":" ("+mult)+" ("+(k==0?"c_{55} ("+a2+") x_{122}":L)+") "+(k==0?"":ten+")");
             L = "L^{\\lambda x_{122}."+L+"}";
-            if (n ==0)
+            if (proof_ == null)
                 proof_ = CombUtilities.getTerm(L+" ("+I+" "+A1+")",user,sm_);
             else
                 proof_ = new TypedApp(proof_,CombUtilities.getTerm(L+" ("+I+" "+A1+")",user,sm_));
@@ -614,46 +617,50 @@ t1==t=t==t1 true==t1=t1 true = t2==t2     t1==(t2==t2) = (t1==t2)==t2           
                 A1 = "A^{= (\\Phi_{ccbb} c_{57} (c_{54} c_{43} c_{42}) \\Phi_{bcb} c_{55}) (\\Phi_{cb} c_{54} \\Phi_{cb})}";
                 I = "I^{[x_{98},x_{97} := c_{"+(((a+b)%10)+42)+"}, c_{"+(((a+b)/10)+42)+"}]}";
                 proof_ = new TypedApp(proof_,CombUtilities.getTerm(L+" ("+I+" "+A1+")",user,sm_));
-                aux = ((App)((App)proof_.type()).p).q;
-                for (int k =1; k<= n; k++)
-                  aux = ((App)((App)((App)aux).q).p).q;
-                type2 = aux;
-                for (int k = 0; k <= n; k++)
-                  L=(k==0?"":ctxtStack[n-k+1])+(k==0?"":" ("+mult)+" ("+(k==0?"x_{122}":L)+") "+(k==0?"":ten+")");
-                L = "L^{\\lambda x_{122}."+L+"}";
-                // esto es (a+b)+c=a+(b+c)
-                A1 = "A^{= (\\Phi_{bb} (\\Phi_{bbb} \\Phi_{b} c_{55}) c_{55}) (\\Phi_{cbbb} c_{55} \\Phi_{bb} \\Phi_{bb} c_{55})}";
-                I = "I^{[x_{99},x_{98},x_{97} := "+((App)((App)((App)((App)type2).p).q).p).q+","+((App)((App)((App)type2).p).q).q+","+((App)type2).q+"]}";
-                proof_ = new TypedApp(proof_,CombUtilities.getTerm("S ("+L+" ("+I+" "+A1+"))",user,sm_));
-                aux = ((App)((App)proof_.type()).p).q;
-                for (int k =1; k<= n; k++)
-                  aux = ((App)((App)((App)aux).q).p).q;
-                type2 = aux;
-                for (int k = 0; k <= n; k++)
-                  L=(k==0?"":ctxtStack[n-k+1])+(k==0?"":" ("+mult)+" ("+(k==0?"c_{55} "+((App)((App)type2).p).q+" x_{122}":L)+") "+(k==0?"":ten+")");
-                L = "L^{\\lambda x_{122}."+L+"}";
-                ctxtStack[n+1] = "c_{55} "+((App)((App)type2).p).q;
-                // esto es a*(b+c)=a*b+a*c para sacar factor comun 10
-                A1 = "A^{= (\\Phi_{bb} (\\Phi_{c(bbb,)} c_{57} \\Phi_{bcb} c_{55}) c_{57}) (\\Phi_{ccbb} \\Phi_{cbb} c_{57} \\Phi_{ccb} c_{55})}";
-                I = "I^{[x_{99},x_{97},x_{98} := "+((App)((App)((App)((App)((App)type2).q).p).q).p).q+",c_{54} c_{43} c_{42},"+((App)((App)((App)((App)type2).q).q).p).q+"]}";
-                proof_ = new TypedApp(proof_,CombUtilities.getTerm("S ("+L+" ("+I+" "+A1+"))",user,sm_));
-                a = ((Const)((App)((App)((App)((App)type2).q).q).p).q).id;
-                // esto es una ecuacion de las tablas de la suma
-                if (a+1-42 == 10)
-                    A1 = "A^{= (c_{55} c_{43} c_{"+a+"}) (c_{54} c_{43} c_{42})}";
-                else
-                    A1 = "A^{= (c_{55} c_{43} c_{"+a+"}) c_{"+(a+1)+"}}";
-                aux = ((App)((App)proof_.type()).p).q;
-                for (int k =1; k<= n; k++)
-                  aux = ((App)((App)((App)aux).q).p).q;
-                type2 = aux;
-                n++;
-                for (int k = 0; k <= n; k++)
-                  L=(k==0?"":ctxtStack[n-k+1])+(k==0?"":" ("+mult)+" ("+(k==0?"x_{122}":L)+") "+(k==0?"":ten+")");
-                L = "L^{\\lambda x_{122}."+L+"}";
-                proof_ = new TypedApp(proof_,CombUtilities.getTerm("S ("+L+" "+A1+")",user,sm_));
-                carryOne2 = false;
-                n--;
+                if (nDigits > 1) {
+                    aux = ((App)((App)proof_.type()).p).q;
+                    for (int k =1; k<= n; k++)
+                      aux = ((App)((App)((App)aux).q).p).q;
+                    type2 = aux;
+                    for (int k = 0; k <= n; k++)
+                      L=(k==0?"":ctxtStack[n-k+1])+(k==0?"":" ("+mult)+" ("+(k==0?"x_{122}":L)+") "+(k==0?"":ten+")");
+                    L = "L^{\\lambda x_{122}."+L+"}";
+                    // esto es (a+b)+c=a+(b+c)
+                    A1 = "A^{= (\\Phi_{bb} (\\Phi_{bbb} \\Phi_{b} c_{55}) c_{55}) (\\Phi_{cbbb} c_{55} \\Phi_{bb} \\Phi_{bb} c_{55})}";
+                    I = "I^{[x_{99},x_{98},x_{97} := "+((App)((App)((App)((App)type2).p).q).p).q+","+((App)((App)((App)type2).p).q).q+","+((App)type2).q+"]}";
+                    proof_ = new TypedApp(proof_,CombUtilities.getTerm("S ("+L+" ("+I+" "+A1+"))",user,sm_));
+                    aux = ((App)((App)proof_.type()).p).q;
+                    for (int k =1; k<= n; k++)
+                      aux = ((App)((App)((App)aux).q).p).q;
+                    type2 = aux;
+                    for (int k = 0; k <= n; k++)
+                      L=(k==0?"":ctxtStack[n-k+1])+(k==0?"":" ("+mult)+" ("+(k==0?"c_{55} "+((App)((App)type2).p).q+" x_{122}":L)+") "+(k==0?"":ten+")");
+                    L = "L^{\\lambda x_{122}."+L+"}";
+                    ctxtStack[n+1] = "c_{55} "+((App)((App)type2).p).q;
+                    // esto es a*(b+c)=a*b+a*c para sacar factor comun 10
+                    A1 = "A^{= (\\Phi_{bb} (\\Phi_{c(bbb,)} c_{57} \\Phi_{bcb} c_{55}) c_{57}) (\\Phi_{ccbb} \\Phi_{cbb} c_{57} \\Phi_{ccb} c_{55})}";
+                    I = "I^{[x_{99},x_{97},x_{98} := "+((App)((App)((App)((App)((App)type2).q).p).q).p).q+",c_{54} c_{43} c_{42},"+((App)((App)((App)((App)type2).q).q).p).q+"]}";
+                    proof_ = new TypedApp(proof_,CombUtilities.getTerm("S ("+L+" ("+I+" "+A1+"))",user,sm_));
+                    a = ((Const)((App)((App)((App)((App)type2).q).q).p).q).id;
+                    // esto es una ecuacion de las tablas de la suma
+                    if (a+1-42 == 10)
+                        A1 = "A^{= (c_{55} c_{43} c_{"+a+"}) (c_{54} c_{43} c_{42})}";
+                    else
+                        A1 = "A^{= (c_{55} c_{43} c_{"+a+"}) c_{"+(a+1)+"}}";
+                    aux = ((App)((App)proof_.type()).p).q;
+                    for (int k =1; k<= n; k++)
+                      aux = ((App)((App)((App)aux).q).p).q;
+                    type2 = aux;
+                    n++;
+                    for (int k = 0; k <= n; k++)
+                      L=(k==0?"":ctxtStack[n-k+1])+(k==0?"":" ("+mult)+" ("+(k==0?"x_{122}":L)+") "+(k==0?"":ten+")");
+                    L = "L^{\\lambda x_{122}."+L+"}";
+                    proof_ = new TypedApp(proof_,CombUtilities.getTerm("S ("+L+" "+A1+")",user,sm_));
+                    carryOne2 = false;
+                    n--;
+                } else {
+                    carryOne2 = false;
+                }
             }
                 
             n++;

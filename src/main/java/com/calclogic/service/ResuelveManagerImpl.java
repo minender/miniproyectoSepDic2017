@@ -291,6 +291,23 @@ public class ResuelveManagerImpl implements ResuelveManager {
     public List<Resuelve> getResuelveByTeorema(int teoremaID){
         return resuelveDAO.getResuelveByTeorema(teoremaID);
     }
+
+    @Override
+    @Transactional
+    public Resuelve getResuelveByTeorema(String teo) {
+        return resuelveDAO.getResuelveByTeorema(teo);
+    }
+
+    @Override
+    @Transactional
+    public Resuelve getResuelveByTeoNum(String teoNum, SimboloManager s) {
+        Resuelve resuelve = resuelveDAO.getResuelveByTeoNum(teoNum);
+        if (resuelve != null) {
+            this.setDemopendienteToSolsFromResuelve(resuelve);
+            this.parseTheoremFromResuelveObject(resuelve, s);
+        }
+        return resuelve;
+    }
     
     /**
      * Method to get an entry that relates a user with a theorem, 

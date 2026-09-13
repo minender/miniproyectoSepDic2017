@@ -59,6 +59,9 @@ public class StartingFromLeftMethodImpl extends GenericProofMethodImpl implement
     public String setBaseMethodProof(String historial, String user, Term typedTerm, boolean solved, 
                 ResuelveManager resuelveManager, DisponeManager disponeManager, SimboloManager s)
     {   
+        if (this.simboloManager == null) {
+            this.simboloManager = s;
+        }
         String primExp;
         String newStep; // New part of the proof that will be added
         String lastline = ""; // Plain string of the last line of the demonstration
@@ -300,7 +303,8 @@ public class StartingFromLeftMethodImpl extends GenericProofMethodImpl implement
      */
     @Override
     public String closingComment(Term proof, Term beginFormula, String usr) {
-        return  "\\\\ ~ \\\\ \\therefore~"+proof.type().toStringLaTeX(simboloManager, "", null)+" ";
+        SimboloManager sm = (this.simboloManager != null ? this.simboloManager : TypedA.sm_);
+        return  "\\\\ ~ \\\\ \\therefore~"+proof.type().toStringLaTeX(sm, "", null)+" ";
     }
     
     /**

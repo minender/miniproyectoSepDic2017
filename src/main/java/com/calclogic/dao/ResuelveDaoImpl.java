@@ -174,6 +174,28 @@ public class ResuelveDaoImpl implements ResuelveDAO {
         return this.sessionFactory.getCurrentSession().createQuery("FROM Resuelve WHERE teorema.id IN " + tuple).list();
     }
 
+    @Override
+    @Transactional
+    public Resuelve getResuelveByTeorema(String teo) {
+        String query = "FROM Resuelve r WHERE r.teorema.enunciado = :teo ORDER BY (CASE WHEN r.usuario.login = 'AdminTeoremas' THEN 0 ELSE 1 END)";
+        List<Resuelve> list = this.sessionFactory.getCurrentSession().createQuery(query).setParameter("teo", teo).list();
+        if (list == null || list.isEmpty()) {
+            return null;
+        }
+        return list.get(0);
+    }
+
+    @Override
+    @Transactional
+    public Resuelve getResuelveByTeoNum(String teoNum) {
+        String query = "FROM Resuelve r WHERE r.numeroteorema = :teoNum ORDER BY (CASE WHEN r.usuario.login = 'AdminTeoremas' THEN 0 ELSE 1 END)";
+        List<Resuelve> list = this.sessionFactory.getCurrentSession().createQuery(query).setParameter("teoNum", teoNum).list();
+        if (list == null || list.isEmpty()) {
+            return null;
+        }
+        return list.get(0);
+    }
+
     /* 
      * Auxiliar function to return the Resuelve object associated with the user
      * and not the one associated with AdminTeoremas when a query returns both.

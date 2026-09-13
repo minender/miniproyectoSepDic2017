@@ -56,14 +56,20 @@ import com.calclogic.parse.ThrowingErrorListener;
 import com.calclogic.parse.TypeUtilities;
 import com.calclogic.service.PredicadoManager;
 import com.calclogic.service.SimboloManager;
+import com.calclogic.forms.SumaSimbolicaForm;
+import com.calclogic.forms.InferResponse;
+import com.calclogic.lambdacalculo.ArithmeticUtilities;
+import com.calclogic.proof.CrudOperations;
 import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
  *
@@ -94,6 +100,8 @@ public class EvaluarController {
     private CategoriaManager categoriaManager;
     @Autowired
     private SolucionManager solucionManager;
+    @Autowired
+    private CrudOperations crudOp;
     @Autowired
     private HttpSession session;
 
@@ -329,6 +337,106 @@ public class EvaluarController {
         map.addAttribute("alias", alias);
         map.addAttribute("valores", valores);
         return "evaluar";
+    }
+
+    @RequestMapping(value = "/{username}/sumaSimbolica", method = RequestMethod.GET)
+    public String sumaSimbolicaView(@PathVariable String username, ModelMap map) {
+        Usuario usr = (Usuario) session.getAttribute("user");
+        if (usr == null || !usr.getLogin().equals(username)) {
+            usr = usuarioManager.getUsuario(username);
+            if (usr == null) {
+                return "redirect:/index";
+            }
+        }
+        map.addAttribute("usuario", usr);
+        map.addAttribute("sumaSimbolicaForm", new SumaSimbolicaForm("341", "72"));
+        map.addAttribute("urlPrefix", "../../perfil/" + username + "/");
+        map.addAttribute("sumaSimbolicaMenu", "active");
+        map.addAttribute("isAdmin", usr.isAdmin() ? 1 : 0);
+        return "sumaSimbolica";
+    }
+
+    @RequestMapping(value = "/{username}/sumaSimbolica", method = RequestMethod.POST)
+    public String sumaSimbolicaSubmit(@Valid SumaSimbolicaForm form, BindingResult bindingResult,
+                                     @PathVariable String username, ModelMap map) {
+        Usuario usr = (Usuario) session.getAttribute("user");
+        if (usr == null || !usr.getLogin().equals(username)) {
+            usr = usuarioManager.getUsuario(username);
+            if (usr == null) {
+                return "redirect:/index";
+            }
+        }
+        map.addAttribute("usuario", usr);
+        map.addAttribute("urlPrefix", "../../perfil/" + username + "/");
+        map.addAttribute("sumaSimbolicaMenu", "active");
+        map.addAttribute("isAdmin", usr.isAdmin() ? 1 : 0);
+        map.addAttribute("sumaSimbolicaForm", form);
+
+        if (bindingResult.hasErrors()) {
+            return "sumaSimbolica";
+        }
+
+        String s1 = form.getSumando1() != null ? form.getSumando1().trim() : "";
+        String s2 = form.getSumando2() != null ? form.getSumando2().trim() : "";
+
+        if (!s1.matches("\\d+") || !s2.matches("\\d+")) {
+            map.addAttribute("errorMsg", "Ambos sumandos deben ser números enteros no negativos.");
+            return "sumaSimbolica";
+        }
+
+        try {
+            // Build the addition term in CalcLogic: ((c_{55} s1) s2)
+            Term additionTerm = ArithmeticUtilities.buildAddition(s1, s2);
+
+            // Wrap in TypedA for the user
+            TypedA typedA = new TypedA(additionTerm, username);
+
+            // Synthesize the formal proof using TypedM id 9
+            TypedM typedM = new TypedM(9, 1, typedA, "", username);
+            Term proof = typedM.getProof();
+            Term theoremFormula = typedM.type();
+
+            // Format proof with InferResponse and StartingFromLeftMethod ("SL")
+            InferResponse inferResponse = new InferResponse(crudOp, resuelveManager, disponeManager, simboloManager);
+            Term methodTerm = ProofMethodUtilities.getTerm("SL");
+            String teoName = "A1.82";
+
+            inferResponse.generarHistorial(username, theoremFormula, teoName, proof, true, false, methodTerm, null);
+
+            map.addAttribute("historial", inferResponse.getHistorial());
+            map.addAttribute("hasResult", true);
+            map.addAttribute("teoremaLatex", "$" + theoremFormula.toStringLaTeX(simboloManager, "", null) + "$");
+        } catch (Exception e) {
+            e.printStackTrace();
+            map.addAttribute("errorMsg", "Error al generar la demostración: " + e.getMessage());
+        }
+
+        return "sumaSimbolica";
+    }
+
+    @RequestMapping(value = "/{username}/sumaSimbolicaAjax", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public @ResponseBody InferResponse sumaSimbolicaAjax(@Valid SumaSimbolicaForm form, BindingResult bindingResult,
+                                                         @PathVariable String username) {
+        InferResponse inferResponse = new InferResponse(crudOp, resuelveManager, disponeManager, simboloManager);
+        if (bindingResult.hasErrors()) {
+            inferResponse.setError("Datos inválidos");
+            return inferResponse;
+        }
+        String s1 = form.getSumando1() != null ? form.getSumando1().trim() : "";
+        String s2 = form.getSumando2() != null ? form.getSumando2().trim() : "";
+        try {
+            Term additionTerm = ArithmeticUtilities.buildAddition(s1, s2);
+            TypedA typedA = new TypedA(additionTerm, username);
+            TypedM typedM = new TypedM(9, 1, typedA, "", username);
+            Term proof = typedM.getProof();
+            Term theoremFormula = typedM.type();
+            Term methodTerm = ProofMethodUtilities.getTerm("SL");
+            inferResponse.generarHistorial(username, theoremFormula, "A1.82", proof, true, false, methodTerm, null);
+        } catch (Exception e) {
+            e.printStackTrace();
+            inferResponse.setError(e.getMessage());
+        }
+        return inferResponse;
     }
 
     public void setUsuarioManager(UsuarioManager usuarioManager) {

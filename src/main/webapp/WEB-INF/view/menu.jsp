@@ -12,6 +12,7 @@
                 <li class="nav-item ${misTeoremasMenu}"><a id="linkMyTheorems" href="${urlPrefix}myTheorems" class="nav-link">My Theorems</a></li>
                 <li class="nav-item ${agregarTeoremaMenu}"><a href="${urlPrefix}guardarteo" class="nav-link">Add Theorems</a></li>
                 <li class="nav-item ${proveMenu}"><a href="${pageContext.request.contextPath}/infer/${usuario.login}" class="nav-link">Prove</a></li>
+                <li class="nav-item ${sumaSimbolicaMenu}"><a href="${pageContext.request.contextPath}/eval/${usuario.login}/sumaSimbolica" class="nav-link">Symbolic Addition</a></li>
                 <c:choose>
                     <c:when test="${isAdmin.intValue()==1}">
                         <li class="nav-item ${students}" ><a href="${urlPrefix}students" class="nav-link">Students</a></li>

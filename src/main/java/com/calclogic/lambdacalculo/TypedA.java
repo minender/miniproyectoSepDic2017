@@ -52,7 +52,10 @@ public class TypedA extends Const implements TypedTerm{
         super("A");
         type_ = type;
         combDBType_ = type.toString();
-        Resuelve r = rm_.getResuelveByUserAndTeorema(user, combDBType_,true);
+        Resuelve r = (rm_ != null) ? rm_.getResuelveByUserAndTeorema(user, combDBType_, true) : null;
+        if (r == null && rm_ != null) {
+            r = rm_.getResuelveByTeorema(combDBType_);
+        }
         if (r != null) {
            variables_ = r.getVariables();
            nSt_ = r.getNumeroteorema();
@@ -66,14 +69,19 @@ public class TypedA extends Const implements TypedTerm{
     public TypedA(String nTeo, String user)
     {
         super("A");
-        Resuelve r = rm_.getResuelveByUserAndTeoNum(user, nTeo,true,sm_);
-        type_ = r.getTeorema().getTeoTerm();
-        combDBType_ = type_.toString();
+        Resuelve r = (rm_ != null) ? rm_.getResuelveByUserAndTeoNum(user, nTeo, true, sm_) : null;
+        if (r == null && rm_ != null) {
+            r = rm_.getResuelveByTeoNum(nTeo, sm_);
+        }
         if (r != null) {
+           type_ = (r.getTeorema() != null) ? r.getTeorema().getTeoTerm() : null;
+           combDBType_ = (type_ != null) ? type_.toString() : "";
            variables_ = r.getVariables();
            nSt_ = r.getNumeroteorema();
         }
         else {
+           type_ = null;
+           combDBType_ = "";
            variables_ = "";
            nSt_ = "";
         }
@@ -82,7 +90,10 @@ public class TypedA extends Const implements TypedTerm{
     public TypedA(Term type, String comb, String user)
     {
         super("A");
-        Resuelve r = rm_.getResuelveByUserAndTeorema(user, comb, true);
+        Resuelve r = (rm_ != null) ? rm_.getResuelveByUserAndTeorema(user, comb, true) : null;
+        if (r == null && rm_ != null) {
+            r = rm_.getResuelveByTeorema(comb);
+        }
         type_ = type;
         combDBType_ = comb;
         if (r != null) {
@@ -98,14 +109,22 @@ public class TypedA extends Const implements TypedTerm{
     public TypedA(int idTeo, String user)
     {
         super("A");
-        Resuelve r = rm_.getResuelveByUserAndTeorema(user, idTeo,true,sm_);
-        type_ = r.getTeorema().getTeoTerm();
-        combDBType_ = type_.toString();
+        Resuelve r = (rm_ != null) ? rm_.getResuelveByUserAndTeorema(user, idTeo, true, sm_) : null;
+        if (r == null && rm_ != null) {
+            List<Resuelve> list = rm_.getResuelveByTeorema(idTeo);
+            if (list != null && !list.isEmpty()) {
+                r = list.get(0);
+            }
+        }
         if (r != null) {
+           type_ = (r.getTeorema() != null) ? r.getTeorema().getTeoTerm() : null;
+           combDBType_ = (type_ != null) ? type_.toString() : "";
            variables_ = r.getVariables();
            nSt_ = r.getNumeroteorema();
         }
         else {
+           type_ = null;
+           combDBType_ = "";
            variables_ = "";
            nSt_ = "";
         }

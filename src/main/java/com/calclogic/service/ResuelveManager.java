@@ -90,6 +90,10 @@ public interface ResuelveManager {
      * @return The mentioned list of Resuelve objects.
      */
     public List<Resuelve> getResuelveByTeorema(int teoremaID);
+
+    public Resuelve getResuelveByTeorema(String teo);
+
+    public Resuelve getResuelveByTeoNum(String teoNum, SimboloManager s);
     
     /**
      * Method to get an entry that relates a user with a theorem, 

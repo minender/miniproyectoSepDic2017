@@ -677,7 +677,8 @@ public class App extends Term{
                     tipo = "*";
                     Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
                 }*/
-                tipo = resultType(stk.get(0).type());
+                Term tType = stk.get(0).type();
+                tipo = (tType != null) ? resultType(tType) : "";
                 if (tipo.equals("p")) {
                     sym = s.getSimbolo(1);
                     opId = 1;

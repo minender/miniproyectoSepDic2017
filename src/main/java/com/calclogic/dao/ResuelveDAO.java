@@ -81,6 +81,10 @@ public interface ResuelveDAO {
     
     public List<Resuelve> getResuelveByTeoremas(List<Integer> teoremas);
 
+    public Resuelve getResuelveByTeorema(String teo);
+
+    public Resuelve getResuelveByTeoNum(String teoNum);
+
     /**
      * Method to get an entry that relates a user with a theorem, 
      * using the identifier of the theorem.
