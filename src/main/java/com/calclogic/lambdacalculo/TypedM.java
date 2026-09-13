@@ -7,6 +7,8 @@ package com.calclogic.lambdacalculo;
 
 import com.calclogic.parse.CombUtilities;
 import com.calclogic.proof.GeneralizationImpl;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -665,6 +667,45 @@ t1==t=t==t1 true==t1=t1 true = t2==t2     t1==(t2==t2) = (t1==t2)==t2           
                 
             n++;
             }
+
+            // Recomposición decimal formal (reducción inversa con A.22):
+            // Si la expresión resultante se encuentra en forma polinomial base 10 (ej. (10)*((10)*2+7)+2),
+            // se colapsa progresivamente desde el nivel más interno hacia el exterior usando S(A.22)
+            // (10*a + b = ab) con contextos Leibniz cuando esté anidado.
+            String tenConst = "(c_{54} c_{43} c_{42})";
+            String A22 = "A^{= (\\Phi_{ccbb} c_{57} (c_{54} c_{43} c_{42}) \\Phi_{bcb} c_{55}) (\\Phi_{cb} c_{54} \\Phi_{cb})}";
+            while (proof_ != null) {
+                Term current = ((App)((App)proof_.type()).p).q;
+                if (!isPolyAddition(current)) {
+                    break;
+                }
+                List<Term> parentBs = new ArrayList<>();
+                Term node = current;
+                while (true) {
+                    App appNode = (App) node;
+                    Term polyB = ((App)appNode.p).q;
+                    Term polyA = ((App)((App)appNode.q).p).q;
+                    if (isPolyAddition(polyA)) {
+                        parentBs.add(polyB);
+                        node = polyA;
+                    } else {
+                        String I_sub = "I^{[x_{98},x_{97}:= " + polyB + ", " + polyA + "]}";
+                        Term step;
+                        if (parentBs.isEmpty()) {
+                            step = CombUtilities.getTerm("S (" + I_sub + " " + A22 + ")", user, sm_);
+                        } else {
+                            String body = "x_{122}";
+                            for (int i = parentBs.size() - 1; i >= 0; i--) {
+                                body = "c_{55} " + parentBs.get(i) + " (c_{57} (" + body + ") " + tenConst + ")";
+                            }
+                            String L_ctx = "L^{\\lambda x_{122}." + body + "}";
+                            step = CombUtilities.getTerm("S (" + L_ctx + " (" + I_sub + " " + A22 + "))", user, sm_);
+                        }
+                        proof_ = new TypedApp(proof_, step);
+                        break;
+                    }
+                }
+            }
             type_ = proof_.type();
         }
         /**
@@ -862,5 +903,19 @@ t1==t=t==t1 true==t1=t1 true = t2==t2     t1==(t2==t2) = (t1==t2)==t2           
         }
         else 
           return "(M_{"+id_+"} ("+proof_+"))";
+    }
+
+    private static boolean isPolyAddition(Term t) {
+        if (!(t instanceof App)) return false;
+        App app = (App) t;
+        if (!(app.p instanceof App)) return false;
+        App pApp = (App) app.p;
+        if (!(pApp.p instanceof Const && ((Const)pApp.p).id == 55)) return false;
+        Term right = app.q;
+        if (!(right instanceof App)) return false;
+        App rApp = (App) right;
+        if (!(rApp.p instanceof App)) return false;
+        App rpApp = (App) rApp.p;
+        return (rpApp.p instanceof Const && ((Const)rpApp.p).id == 57);
     }
 }

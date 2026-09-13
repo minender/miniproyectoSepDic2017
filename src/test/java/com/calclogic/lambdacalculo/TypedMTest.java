@@ -7,6 +7,7 @@ import com.calclogic.service.SimboloManager;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import com.calclogic.parse.CombUtilities;
 import junit.framework.TestCase;
 
 public class TypedMTest extends TestCase {
@@ -71,19 +72,53 @@ public class TypedMTest extends TestCase {
             );
             TypedA.setResuelveManager(rm, sm);
 
-            System.out.println("Starting testTypedMAddition full 341 + 72...");
-            Term additionTerm = ArithmeticUtilities.buildAddition("341", "72");
+            System.out.println("Starting testTypedMAddition full 200 + 72...");
+            Term additionTerm = ArithmeticUtilities.buildAddition("200", "72");
             TypedA typedA = new TypedA(additionTerm, "AdminTeoremas");
             TypedM typedM = new TypedM(9, 1, typedA, "", "AdminTeoremas");
-            System.out.println("TypedM completed successfully!");
-            System.out.println("Proof type: " + typedM.getProof().type());
-            System.out.println("TypedM type: " + typedM.type());
-            assertNotNull(typedM.getProof());
+            System.out.println("200+72 TypedM completed successfully!");
+            System.out.println("200+72 Proof type: " + typedM.getProof().type());
+            Term reduced200 = ((App)((App)typedM.getProof().type()).p).q;
+            System.out.println("200+72 Reduced term: " + reduced200);
+            assertEquals("272", ArithmeticUtilities.termToNumber(reduced200));
 
             com.calclogic.proof.StartingFromLeftMethodImpl method = new com.calclogic.proof.StartingFromLeftMethodImpl();
             method.setSimboloManager(sm);
             String historial = method.setBaseMethodProof("", "AdminTeoremas", typedM.getProof(), true, rm, null, sm);
-            System.out.println("HISTORIAL RESULT:\n" + historial);
+            System.out.println("HISTORIAL 200+72 RESULT:\n" + historial);
+            assertNotNull(historial);
+
+            // Test 341 + 72 -> 413
+            Term add341_72 = ArithmeticUtilities.buildAddition("341", "72");
+            TypedA a341 = new TypedA(add341_72, "AdminTeoremas");
+            TypedM m341 = new TypedM(9, 1, a341, "", "AdminTeoremas");
+            Term reduced341 = ((App)((App)m341.getProof().type()).p).q;
+            System.out.println("341+72 reduced term: " + reduced341);
+            assertEquals("413", ArithmeticUtilities.termToNumber(reduced341));
+
+            // Test 13 + 24 -> 37
+            Term add13_24 = ArithmeticUtilities.buildAddition("13", "24");
+            TypedA a13 = new TypedA(add13_24, "AdminTeoremas");
+            TypedM m13 = new TypedM(9, 1, a13, "", "AdminTeoremas");
+            Term reduced13 = ((App)((App)m13.getProof().type()).p).q;
+            System.out.println("13+24 reduced term: " + reduced13);
+            assertEquals("37", ArithmeticUtilities.termToNumber(reduced13));
+
+            // Test 2 + 4 (single digit without carry) -> 6
+            Term add2_4 = ArithmeticUtilities.buildAddition("2", "4");
+            TypedA a24 = new TypedA(add2_4, "AdminTeoremas");
+            TypedM m24 = new TypedM(9, 1, a24, "", "AdminTeoremas");
+            Term reduced24 = ((App)((App)m24.getProof().type()).p).q;
+            System.out.println("2+4 reduced term: " + reduced24);
+            assertEquals("6", ArithmeticUtilities.termToNumber(reduced24));
+
+            // Test 7 + 5 (single digit with carry) -> 12
+            Term add7_5 = ArithmeticUtilities.buildAddition("7", "5");
+            TypedA a75 = new TypedA(add7_5, "AdminTeoremas");
+            TypedM m75 = new TypedM(9, 1, a75, "", "AdminTeoremas");
+            Term reduced75 = ((App)((App)m75.getProof().type()).p).q;
+            System.out.println("7+5 reduced term: " + reduced75);
+            assertEquals("12", ArithmeticUtilities.termToNumber(reduced75));
         } catch (Throwable t) {
             t.printStackTrace();
             fail("Exception thrown: " + t);
