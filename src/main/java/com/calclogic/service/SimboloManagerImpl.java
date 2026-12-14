@@ -225,23 +225,25 @@ public class SimboloManagerImpl implements SimboloManager {
     @Override
     @Transactional
     public List<Simbolo> getAllSimboloByTeoria(int teoriaid){
-        Teoria teoria = teoriaDAO.getTeoria(teoriaid);
-        List<Incluye> incluyes = incluyeDAO.geAlltIncluyeByHijo(teoria);
-        List<Incluye> incluyes2 = null;
-        for (Incluye inc: incluyes) {
-            teoria = teoriaDAO.getTeoria(inc.getPadre().getId());
-            if (incluyes2 == null)
-               incluyes2 = incluyeDAO.geAlltIncluyeByHijo(teoria);
-            else
-               incluyes2.addAll(incluyeDAO.geAlltIncluyeByHijo(teoria));
-        }
-        if (incluyes2 != null)
-           incluyes.addAll(incluyes2);
-        HashSet teoriaids = new HashSet();
-        for (Incluye inc: incluyes) {
-            teoriaids.add(inc.getPadre().getId());
-        }
+        HashSet<Integer> teoriaids = new HashSet<Integer>();
+        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<Integer>();
         teoriaids.add(teoriaid);
+        queue.add(teoriaid);
+        while (!queue.isEmpty()) {
+            int currentId = queue.poll();
+            Teoria current = teoriaDAO.getTeoria(currentId);
+            if (current == null) {
+                continue;
+            }
+            List<Incluye> incluyes = incluyeDAO.geAlltIncluyeByHijo(current);
+            if (incluyes != null) {
+                for (Incluye inc : incluyes) {
+                    if (inc.getPadre() != null && teoriaids.add(inc.getPadre().getId())) {
+                        queue.add(inc.getPadre().getId());
+                    }
+                }
+            }
+        }
         List<Simbolo> list = new ArrayList<Simbolo>();
         for (int i= 0; i < symbolsCache.length; i++)
             if (i >= 0 && symbolsCache[i] != null && (teoriaids.contains(symbolsCache[i].getTeoria().getId())))

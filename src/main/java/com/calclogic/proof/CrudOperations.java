@@ -114,6 +114,12 @@ public interface CrudOperations {
     public Term findStatement(GenericResponse response, String nStatement, String username, 
                                 ResuelveManager resuelveManager, DisponeManager disponeManager);
 
+    public Term findStatement(GenericResponse response, String nStatement, String username,
+                                ResuelveManager resuelveManager, DisponeManager disponeManager,
+                                List<Term> activeHypotheses);
+
+    public List<Term> getActiveHypotheses(Term beginFormula, Term method, Term caseAnalysis, String usr);
+
     /**
      * It finds the id of the operator of a binary expression. 
      * For example, if we have P == Q, the main operator is ==, and its id is 1

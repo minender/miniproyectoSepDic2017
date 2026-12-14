@@ -549,6 +549,18 @@ public class App extends Term{
     {
         return p.containT() || q.containT();
     }
+
+    @Override
+    public boolean usesHypothesis(Term h)
+    {
+        return p.usesHypothesis(h) || q.usesHypothesis(h);
+    }
+
+    @Override
+    public boolean containsAnyHypothesis()
+    {
+        return p.containsAnyHypothesis() || q.containsAnyHypothesis();
+    }
     
     public void getAxioms(List<String> l){
         p.getAxioms(l);

@@ -54,7 +54,7 @@
     </c:choose>
     <c:choose>
         <c:when test='${misTeoremasMenu.equals("active")}'>
-            <script type="text/javascript" src="${pageContext.request.contextPath}/static/js/buscarSoluciones.js"></script>
+            <script type="text/javascript" src="${pageContext.request.contextPath}/static/js/buscarSoluciones.js?v=3"></script>
             <script type="text/javascript" src="${pageContext.request.contextPath}/static/js/expandMeta.js"></script>
             <c:choose>
                 <c:when test="${showCategorias.size() == 0}">

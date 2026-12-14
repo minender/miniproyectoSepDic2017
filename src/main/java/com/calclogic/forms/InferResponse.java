@@ -15,6 +15,7 @@ import com.calclogic.service.ResuelveManager;
 import com.calclogic.service.SimboloManager;
 import com.calclogic.externalservices.MicroServices;
 import com.calclogic.lambdacalculo.TypedA;
+import com.calclogic.lambdacalculo.TypedH;
 import com.calclogic.lambdacalculo.TypedM;
 import com.calclogic.lambdacalculo.TypedTerm;
 import com.calclogic.parse.CombUtilities;
@@ -63,6 +64,9 @@ public class InferResponse extends GenericResponse{
 
     // Determines if the proof was solved so a congratulatory message should be displayed
     private String resuelto;
+
+    // HTML fragment displaying active DE hypotheses (H1, H2, ...) in the Theorems panel
+    private String hypothesesHtml = "";
 
     // This is not included in the JSON response. Its purpose is local for the "generarHistorial" method.
     private boolean valid;
@@ -227,7 +231,16 @@ public class InferResponse extends GenericResponse{
             this.setHistorial(historial + closingComment);
         }
         else{
-            this.setHistorial(header);
+            if (typedTerm != null && typedTerm instanceof TypedTerm
+                    && typedTerm.type().traducBD().equals(formula.traducBD())) {
+                Term inner = objectMethod.deleteFinishProof(typedTerm);
+                if (inner instanceof TypedH) {
+                    String hLatex = ((App) inner.type()).q.body().toStringLaTeX(simboloManager, "", null);
+                    header += centeredBlock("$" + hLatex + "~~~-~\\text{st}~(H)$");
+                }
+                closingComment = objectMethod.closingComment(typedTerm, formula, (hasDBid?nTeo+":"+user:user));
+            }
+            this.setHistorial(header + closingComment);
         }
     }
 
@@ -382,6 +395,44 @@ public class InferResponse extends GenericResponse{
         privateGenerarHistorial(user, formula, header, nTeo, typedTerm, valida, labeled, 
                                 methodTerm, caseAnalisis, clickable, isRootTeorem);
         historial = MicroServices.transformLaTexToHTML(historial);
+        buildHypothesesHtml(user, formula, methodTerm, caseAnalisis);
+    }
+
+    private void buildHypothesesHtml(String user, Term formula, Term methodTerm, Term caseAnalisis) {
+        if (proofCrudOperations == null || formula == null || methodTerm == null) {
+            this.hypothesesHtml = "";
+            return;
+        }
+        java.util.List<Term> hyps = proofCrudOperations.getActiveHypotheses(formula, methodTerm, caseAnalisis, user);
+        if (hyps == null || hyps.isEmpty()) {
+            this.hypothesesHtml = "";
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("<h6 style=\"margin-top:8px; margin-bottom:4px; color:#08c;\">Active Hypotheses</h6>");
+        sb.append("<ul style=\"list-style-type:none; padding-left:5px; margin-bottom:10px;\">");
+        for (int i = 0; i < hyps.size(); i++) {
+            int num = i + 1;
+            String latex = hyps.get(i).toStringLaTeX(simboloManager, "", null);
+            sb.append("<li style=\"margin-bottom:4px;\">");
+            sb.append("<span id=\"hypIdName").append(num).append("\" class=\"teoIdName\" ")
+              .append("onclick=\"selectHypothesisInitial('HY-").append(num).append("');\" ")
+              .append("style=\"font-weight:bold; cursor:pointer; color:#08c;\">(H").append(num).append(")</span> ");
+            sb.append("<span id=\"clickHY").append(num).append("\" class=\"operator\" ")
+              .append("onclick=\"selectHypothesisHint('HY-").append(num).append("');\" ")
+              .append("style=\"cursor:pointer; color:#08c;\">$").append(latex).append("$</span>");
+            sb.append("</li>");
+        }
+        sb.append("</ul><hr style=\"margin:6px 0;\"/>");
+        this.hypothesesHtml = sb.toString();
+    }
+
+    public String getHypothesesHtml() {
+        return hypothesesHtml;
+    }
+
+    public void setHypothesesHtml(String hypothesesHtml) {
+        this.hypothesesHtml = hypothesesHtml;
     }
 
     /**

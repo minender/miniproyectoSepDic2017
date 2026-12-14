@@ -63,6 +63,7 @@
         WL: "Weakening",
         WR: "Strengthening",
         ND: "Natural Deduction",
+        DE: "Deduction (Assume the Antecedent)",
         TL: "Transitivity",
         CO: "Contradiction",
         CR: "Counter-reciprocal",
@@ -166,6 +167,9 @@
                 case "CO": // Contradiction method
                     break;
                 case "CR": // Counter-reciprocal method
+                    message = "Please, select another method to do the sub-proof.";
+                    break;
+                case "DE": // Deduction (Assume the Antecedent) method
                     message = "Please, select another method to do the sub-proof.";
                     break;
                 case "MP": // Counter-reciprocal method

@@ -1,4 +1,4 @@
-// Generated from Comb.g4 by ANTLR 4.8
+// Generated from miniproyectoSepDic2017\src\main\java\com\calclogic\parse\Comb.g4 by ANTLR 4.8
 
     
 package com.calclogic.parse; 

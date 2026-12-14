@@ -11,8 +11,10 @@ import com.calclogic.lambdacalculo.Term;
 import com.calclogic.lambdacalculo.TypeVerificationException;
 import com.calclogic.lambdacalculo.TypedA;
 import com.calclogic.lambdacalculo.TypedApp;
+import com.calclogic.lambdacalculo.TypedH;
 import com.calclogic.lambdacalculo.TypedL;
 import com.calclogic.lambdacalculo.TypedM;
+import java.util.ArrayList;
 import com.calclogic.parse.CombUtilities;
 import com.calclogic.parse.ProofMethodUtilities;
 import com.calclogic.service.ResuelveManager;
@@ -45,6 +47,8 @@ public class CrudOperationsImpl implements CrudOperations {
     private ContradictionMethod contradiction;
     @Autowired
     private CounterReciprocalMethod counterReciprocal;
+    @Autowired
+    private DeductionMethod deduction;
     @Autowired
     private ModusPonensMethod modusPonens;
     @Autowired
@@ -117,6 +121,8 @@ public class CrudOperationsImpl implements CrudOperations {
                 return weakeningStrengtheningR;
             case "CR":
                 return counterReciprocal;
+            case "DE":
+                return deduction;
             case "CO":
                 return contradiction;
             case "MP":
@@ -376,6 +382,13 @@ public class CrudOperationsImpl implements CrudOperations {
     @Override
     public Term findStatement(GenericResponse response, String nStatement, String username, 
                                 ResuelveManager resuelveManager, DisponeManager disponeManager){
+        return findStatement(response, nStatement, username, resuelveManager, disponeManager, null);
+    }
+
+    @Override
+    public Term findStatement(GenericResponse response, String nStatement, String username, 
+                                ResuelveManager resuelveManager, DisponeManager disponeManager,
+                                List<Term> activeHypotheses){
         TypedA statementTerm = null;
         if (nStatement.length() >= 4) {
             // FIND THE THEOREM BEING USED IN THE HINT
@@ -385,26 +398,31 @@ public class CrudOperationsImpl implements CrudOperations {
             switch (tipoTeo) {
                 case "ST":
                     statementTerm = new TypedA(numeroTeo,username);
-                    /*Resuelve resuelve = resuelveManager.getResuelveByUserAndTeoNum(username, numeroTeo,false);
-                    // Case when the user could only see the theorem but had not a Resuelve object associated to it
-                    if (resuelve == null) {
-                        resuelve = resuelveManager.getResuelveByUserAndTeoNum("AdminTeoremas",numeroTeo, false);
-                    }
-                    statementTerm = (resuelve!=null?resuelve.getTeorema().getTeoTerm():null);*/
                     break;
                 case "MT":
-                    /*Dispone dispone = disponeManager.getDisponeByUserAndTeoNum(username, numeroTeo);
-                    if (dispone == null){
-                        dispone = disponeManager.getDisponeByUserAndTeoNum("AdminTeoremas", numeroTeo);
-                    }
-                    statementTerm = (dispone!=null?dispone.getMetateorema().getTeoTerm():null);*/
                     statementTerm = new TypedA(numeroTeo,username);
                     statementTerm = MetaTheorem.metaTheorem3(statementTerm, statementTerm.getCombDBType(), username);
+                    break;
+                case "HY":
+                    if (activeHypotheses != null) {
+                        try {
+                            int idx = Integer.parseInt(numeroTeo) - 1;
+                            if (idx >= 0 && idx < activeHypotheses.size()) {
+                                statementTerm = new TypedH(activeHypotheses.get(idx), "H" + (idx + 1));
+                            } else {
+                                response.setError("The hypothesis doesn't exist");
+                            }
+                        } catch (NumberFormatException e) {
+                            response.setError("statement format error");
+                        }
+                    } else {
+                        response.setError("The hypothesis doesn't exist");
+                    }
                     break;
                 default:
                     response.setError("statement format error");
             }
-            if (statementTerm.getNSt().equals("")) {
+            if (statementTerm != null && statementTerm.getNSt().equals("")) {
                 response.setError("The statement doesn't exist");
             }
         }
@@ -413,6 +431,49 @@ public class CrudOperationsImpl implements CrudOperations {
         }
 
         return statementTerm;
+    }
+
+    @Override
+    @Transactional
+    public List<Term> getActiveHypotheses(Term beginFormula, Term method, Term caseAnalysis, String usr) {
+        List<Term> hypotheses = new ArrayList<Term>();
+        if (beginFormula == null || method == null) {
+            return hypotheses;
+        }
+        collectActiveHypotheses(beginFormula, method, caseAnalysis, usr, hypotheses);
+        return hypotheses;
+    }
+
+    private void collectActiveHypotheses(Term beginFormula, Term method, Term caseAnalysis, String usr, List<Term> out) {
+        if (method == null || method instanceof Const) {
+            if (method instanceof Const && "DE".equals(method.toString().substring(0, Math.min(2, method.toString().length())))) {
+                out.add(DeductionMethodImpl.extractAntecedent(beginFormula));
+            }
+            return;
+        }
+        String strMethod = ((App) method).p.toString().substring(0, 2);
+        GenericProofMethod objectMethod = returnProofMethodObject(strMethod);
+        if (objectMethod.getIsRecursiveMethod()) {
+            if ("DE".equals(strMethod)) {
+                out.add(DeductionMethodImpl.extractAntecedent(beginFormula));
+            }
+            boolean hasDBid = objectMethod instanceof ModusPonensMethodImpl ||
+                              objectMethod instanceof EquanimityFromLeftMethodImpl ||
+                              objectMethod instanceof EquanimityFromRightMethodImpl;
+            beginFormula = objectMethod.initFormula(beginFormula, caseAnalysis,
+                    (hasDBid ? ((Const) ((App) method).p).getId() + ":" + usr : usr));
+            if ("B".equals(objectMethod.getGroupMethod())) {
+                if (beginFormula.containT())
+                    beginFormula = ((App) beginFormula).q.body();
+                if (((App) method).p instanceof Const) {
+                    beginFormula = ((App) beginFormula).q;
+                } else {
+                    beginFormula = ((App) ((App) beginFormula).p).q;
+                }
+                beginFormula = new App(new App(new Const(0, "="), new Const(-1, "T")), beginFormula).abstractEq(null);
+            }
+            collectActiveHypotheses(beginFormula, ((App) method).q, caseAnalysis, usr, out);
+        }
     }
 
     /**

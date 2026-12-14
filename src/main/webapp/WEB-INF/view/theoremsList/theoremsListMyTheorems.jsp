@@ -27,6 +27,7 @@
                                                     </c:when>
                                                     <c:otherwise>
                                                         <i class="fa fa-lock" aria-hidden="true" ></i>
+                                                        <a href="javascript:proveByAnalogy(${resu.getTeorema().getId()});" title="Prove automatically by analogy"><i class="fa fa-magic" aria-hidden="true"></i></a>
                                                     </c:otherwise>
                                                 </c:choose>
                                                  <%--${resu.getVarAndTypes()} &nbsp;--%>
@@ -53,7 +54,8 @@
                                                                 <i class="fa fa-unlock" aria-hidden="true"></i>
                                                             </c:when>
                                                             <c:otherwise>
-                                                                <i class="fa fa-lock" aria-hidden="true" ></i>        
+                                                                <i class="fa fa-lock" aria-hidden="true" ></i>
+                                                                <a href="javascript:proveByAnalogy(${resu.getTeorema().getId()});" title="Prove automatically by analogy"><i class="fa fa-magic" aria-hidden="true"></i></a>
                                                             </c:otherwise>
                                                         </c:choose>
 
@@ -62,6 +64,10 @@
                                                         <span class="d-none" id="${resu.getTeorema().getId()}">
                                                             <br><span class="metaitem"></span>
                                                             <a href="javascript:buscarMetaSoluciones(${resu.getTeorema().getId()});" title="Haga click para ver las demostraciones del teorema">(${resu.getNumeroteorema()}) with Metatheorem (3.7): </a> &nbsp; ${resu.getTeorema().getMetateoTerm().toStringLaTeXJavascript(simboloManager,predicadoManager,"",null,resu.getNumeroteorema())}
+                                                            <c:if test="${resu.isResuelto()}">
+                                                                <br><span class="metaitem"></span>
+                                                                <a href="javascript:buscarAnalogias(${resu.getTeorema().getId()});" title="Find analogous or dual theorems and kernel-verified proofs">(${resu.getNumeroteorema()}) Analogies / Duality</a>
+                                                            </c:if>
                                                         </span>
                                                     </c:when>
                                                     <c:otherwise>

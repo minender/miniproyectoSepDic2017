@@ -229,7 +229,7 @@
                         <option value="WR">Strengthening</option>
                         <option value="TL">Transitivity</option>
                         <option value="WL">Weakening</option>
-                        <!--<option value="DE">Deduction</option>-->
+                        <option value="DE">Deduction</option>
                         <option value="WI">Witness</option>
                     </select>
                 </div>
@@ -243,6 +243,7 @@
                     </div>
 
                     <ul style="padding-left: 20px;">
+                        <div id="activeHypotheses">${hypothesesHtml}</div>
                         <div id="myTheoremsSpace">
                             <jsp:include page="theoremsList/theoremsListProve.jsp"/>
                         </div>

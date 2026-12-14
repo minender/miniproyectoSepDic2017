@@ -63,11 +63,19 @@ public class DirectMethodFromTheoremImpl extends DirectMethodFromStatementImpl i
             TypedA A = new TypedA(aux.traducBD(),username);
 
             if (A.getNSt().equals("")) { 
-                int idOp = ((Const)((App)((App)initialExpr).p).p).getId();
-                initialExpr= new App(new App(new Const(0,"="),((App)((App)initialExpr).p).q),((App)initialExpr).q);
-                initialExpr = initialExpr.abstractEq(null).traducBD(); 
-                Term M = new TypedM(idOp,initialExpr,username); 
-                return new TypedApp(proof, M);
+                if (!(initialExpr instanceof App) || !(((App)initialExpr).p instanceof App)
+                        || !(((App)((App)initialExpr).p).p instanceof Const)) {
+                    return proof;
+                }
+                try {
+                    int idOp = ((Const)((App)((App)initialExpr).p).p).getId();
+                    initialExpr= new App(new App(new Const(0,"="),((App)((App)initialExpr).p).q),((App)initialExpr).q);
+                    initialExpr = initialExpr.abstractEq(null).traducBD(); 
+                    Term M = new TypedM(idOp,initialExpr,username); 
+                    return new TypedApp(proof, M);
+                } catch (Exception e) {
+                    return proof;
+                }
             }
             else 
                 return new TypedApp(proof, A);

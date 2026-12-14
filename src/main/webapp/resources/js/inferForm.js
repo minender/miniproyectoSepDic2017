@@ -78,7 +78,24 @@ async function caseAnalysisAjax(teoid=null, lado=null){
             }
             else{
                 $('#formula').html(newData.historial);
+                if (newData.hypothesesHtml !== undefined) {
+                    $('#activeHypotheses').html(newData.hypothesesHtml);
+                }
                 MathJax.Hub.Typeset();
+
+                if (newData.resuelto === "1") {
+                    completeSuccess = false;
+                    alert("Congratulations you have found a proof of the theorem!!");
+                    window.location = $("#linkMyTheorems").attr("href");
+                    return;
+                }
+                if (newData.endCase) {
+                    completeSuccess = false;
+                    alert("Congratulations you have found a proof of a case!");
+                    $("#metodosDiv").show();
+                    $('#metodosDemostracion').val("0");
+                    return;
+                }
 
                 // When the Ajax does not correspond to a theorem clickable, there is already an associated 
                 // entry in the solucion table, so newData.nSol is not null.
@@ -155,7 +172,24 @@ async function proofMethodAjax(method, teoid=null, lado=null){
                 $('#instantiationModal').modal('show');
             }else{
                 $('#formula').html(newData.historial);
+                if (newData.hypothesesHtml !== undefined) {
+                    $('#activeHypotheses').html(newData.hypothesesHtml);
+                }
                 MathJax.Hub.Typeset();
+
+                if (newData.resuelto === "1") {
+                    completeSuccess = false;
+                    alert("Congratulations you have found a proof of the theorem!!");
+                    window.location = $("#linkMyTheorems").attr("href");
+                    return;
+                }
+                if (newData.endCase) {
+                    completeSuccess = false;
+                    alert("Congratulations you have found a proof of a case!");
+                    $("#metodosDiv").show();
+                    $('#metodosDemostracion').val("0");
+                    return;
+                }
 
                 // When the Ajax does not correspond to a theorem clickable, there is already an associated 
                 // entry in the solucion table, so newData.nSol is not null.
@@ -330,6 +364,23 @@ async function instantiationAjax(operation, variablesSaved=null){
             }
         });
     }
+}
+
+// Select an active DE hypothesis as the initial statement for Direct Method (DT)
+function selectHypothesisInitial(teoid) {
+    var selectTeoInicial = $("#selectTeoInicial").val();
+    if (selectTeoInicial === "1") {
+        proofMethodAjax("DT", teoid);
+    }
+}
+
+// Select an active DE hypothesis as a one-step inference hint (no instantiation allowed)
+function selectHypothesisHint(teoid) {
+    var inputStatement = document.getElementById('nStatement_id');
+    inputStatement.value = teoid;
+    $('#stbox').text('H' + teoid.substring(3));
+    document.getElementById('substitutionButtonsId.SubstitutionDiv').children[0].innerHTML = "Substitution:";
+    setJaxSubstitutionVariables('', 'substitutionButtonsId');
 }
 
 // This function is called when in the direct method we select as the initial theorem one
@@ -519,6 +570,9 @@ $(function() {
                 success: function(data) {
                     $("#loadingModal").css('display','none');
                     $('#formula').html(data.historial);
+                    if (data.hypothesesHtml !== undefined) {
+                        $('#activeHypotheses').html(data.hypothesesHtml);
+                    }
                     MathJax.Hub.Typeset();
                     var proof = $('.proof');
                     proof.scrollTop(proof[0].scrollHeight);

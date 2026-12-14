@@ -761,6 +761,16 @@ t1==t=t==t1 true==t1=t1 true = t2==t2     t1==(t2==t2) = (t1==t2)==t2           
     public Term getProof() {
         return proof_;
     }
+
+    @Override
+    public boolean usesHypothesis(Term h) {
+        return proof_ != null && proof_.usesHypothesis(h);
+    }
+
+    @Override
+    public boolean containsAnyHypothesis() {
+        return proof_ != null && proof_.containsAnyHypothesis();
+    }
     
     public Term getSubProof() {
         if (id_ == 1) 

@@ -263,6 +263,16 @@ public class Bracket extends Term{
     }
     
     @Override
+    public boolean usesHypothesis(Term h) {
+        return t != null && t.usesHypothesis(h);
+    }
+
+    @Override
+    public boolean containsAnyHypothesis() {
+        return t != null && t.containsAnyHypothesis();
+    }
+
+    @Override
     public String toStringLaTeX(SimboloManager s,String numTeo,List transOp)
     {
         if(t.alias == null) {

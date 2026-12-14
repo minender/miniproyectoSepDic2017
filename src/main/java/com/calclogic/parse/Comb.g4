@@ -51,6 +51,8 @@ term[String u,SimboloManager s] returns [Term value]
                                             }
                                             else if (aux instanceof M && it instanceof TypedTerm) {
                                                 aux = new TypedM(((Const)aux).getId(), Integer.parseInt(((Const)aux).getCon()), it, ((TypedTerm)it).getCombDBType(), u);
+                                            } else if (aux instanceof D && it instanceof TypedTerm) {
+                                                aux = new TypedD(((D)aux).getHypothesis(), it, u, s);
                                             } else if ( !(aux instanceof TypedTerm) && !(it instanceof TypedTerm)){
                                                 aux = new App(aux,it);
                                             }
@@ -180,6 +182,8 @@ cb_pair returns [Indice value]
             } 
         }
     | A expr[u,s] C_BRACKET { $value = (u!=null ? new TypedA($expr.value,u) : new TypedA($expr.value)); }
+    | H expr[u,s] C_BRACKET { $value = new TypedH($expr.value); }
+    | D expr[u,s] C_BRACKET { $value = new D($expr.value); }
     | M d=DIGITS factorize { 
                             int id;
                             id = Integer.parseInt($d.text);
@@ -229,6 +233,8 @@ ASSIGN: ':=';
 
 // Neccesary for proofs
 A : 'A^{';
+H : 'H^{';
+D : 'D^{';
 M : 'M_{';
 I : 'I^{';
 L : 'L^{';

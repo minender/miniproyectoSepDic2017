@@ -41,6 +41,10 @@ public class TypedApp extends App implements TypedTerm{
         if ( op.getId()!=0 )
             throw new TypeVerificationException();
         else if (t1Type instanceof Sust) {
+            // Soundness guard: local hypotheses (TypedH) cannot be instantiated
+            if (t2 instanceof TypedH || t2.containsAnyHypothesis()) {
+                throw new TypeVerificationException();
+            }
             int i = 0;
             Term t = null;
             int u = -1;
@@ -228,13 +232,15 @@ public class TypedApp extends App implements TypedTerm{
                     aux = ((Bracket)aux).t;
                 }
                 String vars;
-                vars = ((TypedA)q).variables_.split(";")[0];
-                if (q instanceof TypedA) 
+                if (q instanceof TypedA && ((TypedA)q).variables_ != null) {
+                    String[] varParts = ((TypedA)q).variables_.split(";");
+                    vars = varParts.length > 0 ? varParts[0] : "";
                     if (boundVarIndex > 0 && vars.matches("x|(x,)+x"))
                     //Esto es para que se use la variable sugerida por el user
                        vars = ";"+vars.replace('x', (char)boundVarIndex);
                     else
                        vars = ";"+vars;
+                }
                 else 
                    vars = ";"+q.type().freeVarsFromAbstractedEq();
                 Term result=new App(new App(new Const(0,"="),right),left).evaluar(vars);

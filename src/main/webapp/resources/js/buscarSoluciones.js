@@ -87,6 +87,109 @@ function buscarMetaFormula(idTeo){
     });
 }
 
+function buscarAnalogias(idTeo){
+    var data = {};
+    var url = window.location.href + "/buscarAnalogias";
+    data["idTeo"] = idTeo;
+    $("#loadingModal").css('display','inline-block');
+    $.ajax({
+        type:'POST',
+        url: url,
+        dataType:'json',
+        data:data,
+        success: function(data){
+            $("#loadingModal").css('display','none');
+            $("#panelSoluciones").addClass("d-none");
+            $('#formula').html(data.historial);
+            MathJax.Hub.Typeset();
+        },
+        error: function(){
+            $("#loadingModal").css('display','none');
+            $('#formula').html("<div class='alert alert-danger'>Error searching analogies.</div>");
+        }
+    });
+}
+
+function importAnalogy(idTeo, analogyIndex){
+    var numero = $("#analogyNum_" + analogyIndex).val();
+    var nombre = $("#analogyName_" + analogyIndex).val();
+    var url = window.location.href + "/importAnalogy";
+    $("#loadingModal").css('display','inline-block');
+    $.ajax({
+        type:'POST',
+        url: url,
+        dataType:'json',
+        data: {
+            idTeo: idTeo,
+            analogyIndex: analogyIndex,
+            numero: numero,
+            nombre: nombre
+        },
+        success: function(data){
+            $("#loadingModal").css('display','none');
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert("Error: " + data.message);
+            }
+        },
+        error: function(){
+            $("#loadingModal").css('display','none');
+            alert("Error importing analogous theorem.");
+        }
+    });
+}
+
+function proveByAnalogy(idTeo){
+    var url = window.location.href + "/proveByAnalogy";
+    $("#loadingModal").css('display','inline-block');
+    $.ajax({
+        type:'POST',
+        url: url,
+        dataType:'json',
+        data: { idTeo: idTeo },
+        success: function(data){
+            $("#loadingModal").css('display','none');
+            $("#panelSoluciones").addClass("d-none");
+            $('#formula').html(data.historial);
+            MathJax.Hub.Typeset();
+        },
+        error: function(){
+            $("#loadingModal").css('display','none');
+            $('#formula').html("<div class='alert alert-danger'>Error searching proof by analogy.</div>");
+        }
+    });
+}
+
+function saveAnalogyProof(goalTeoId, srcTeoId, analogyIndex){
+    var url = window.location.href + "/saveAnalogyProof";
+    $("#loadingModal").css('display','inline-block');
+    $.ajax({
+        type:'POST',
+        url: url,
+        dataType:'json',
+        data: {
+            goalTeoId: goalTeoId,
+            srcTeoId: srcTeoId,
+            analogyIndex: analogyIndex
+        },
+        success: function(data){
+            $("#loadingModal").css('display','none');
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert("Error: " + data.message);
+            }
+        },
+        error: function(){
+            $("#loadingModal").css('display','none');
+            alert("Error saving proof by analogy.");
+        }
+    });
+}
+
 function delSol(idSol){
     
     var data = {};

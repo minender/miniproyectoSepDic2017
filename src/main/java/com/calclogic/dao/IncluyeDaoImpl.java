@@ -29,7 +29,12 @@ public class IncluyeDaoImpl implements IncluyeDAO {
     }
 
     public Incluye getIncluye(Teoria padre, Teoria hijo) {
-        return (Incluye) this.sessionFactory.getCurrentSession().createQuery("FROM Incluye WHERE padreid = :padreid AND hijoid = :hijoid").setParameter("padreid", padre.getId()).setParameter("hijoid", hijo.getId()).list().get(0);
+        List<Incluye> res = this.sessionFactory.getCurrentSession()
+                .createQuery("FROM Incluye WHERE padreid = :padreid AND hijoid = :hijoid")
+                .setParameter("padreid", padre.getId())
+                .setParameter("hijoid", hijo.getId())
+                .list();
+        return (res == null || res.isEmpty()) ? null : res.get(0);
     }
     
     public List<Incluye> getAllIncluye() {

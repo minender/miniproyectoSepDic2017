@@ -47,6 +47,7 @@ public class ProofBoolean {
         else if (method instanceof Const && 
                     (
                         (methodStr=((Const)method).getCon()).equals("ND") || 
+                        methodStr.equals("DE") || 
                         methodStr.equals("EO") || 
                         methodStr.equals("OE") ||
                         methodStr.equals("EE") ||
@@ -66,6 +67,7 @@ public class ProofBoolean {
         else if ( method instanceof App && (m1 = ((App)method).p) instanceof Const &&
                     (
                         (methodStr=((Const)m1).getCon()).equals("ND") || 
+                        methodStr.equals("DE") || 
                         methodStr.equals("EO") || 
                         methodStr.equals("OE") ||
                         methodStr.equals("EE") ||
@@ -153,7 +155,8 @@ public class ProofBoolean {
                     methodStr.equals("EE") ||
                     methodStr.equals("GE") ||
                     methodStr.equals("WI") ||
-                    methodStr.equals("CA");
+                    methodStr.equals("CA") ||
+                    methodStr.equals("DE");
         }
     }
     

@@ -25,6 +25,7 @@ import com.calclogic.lambdacalculo.Term;
 import com.calclogic.lambdacalculo.TypeVerificationException;
 import com.calclogic.lambdacalculo.TypedA;
 import com.calclogic.lambdacalculo.TypedApp;
+import com.calclogic.lambdacalculo.TypedH;
 import com.calclogic.lambdacalculo.TypedI;
 import com.calclogic.lambdacalculo.TypedS;
 import com.calclogic.parse.ProofMethodUtilities;
@@ -42,6 +43,8 @@ import com.calclogic.externalservices.MicroServices;
 import com.calclogic.lambdacalculo.TypedM;
 import com.calclogic.lambdacalculo.TypedTerm;
 import com.calclogic.parse.CombUtilities;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import com.calclogic.proof.CaseAnalysisMethodImpl;
 import com.calclogic.proof.CrudOperations;
 import com.calclogic.proof.EquanimityFromLeftMethodImpl;
@@ -164,6 +167,7 @@ public class InferController {
         map.addAttribute("resuelveManager",resuelveManager);
         map.addAttribute("simboloManager",simboloManager);
         map.addAttribute("showCategorias",showCategorias);
+        map.addAttribute("hypothesesHtml", "");
         map.addAttribute("simboloList", simboloList);
         map.addAttribute("predicadoList", predicadoList);
         map.addAttribute("simboloDictionaryCode", simboloDictionaryCode);
@@ -239,6 +243,7 @@ public class InferController {
             map.addAttribute("formula","Theorem "+nTeo+":<br> <center>$"+formula.toStringLaTeX(simboloManager,"",null)+"$</center> Proof:");
             map.addAttribute("elegirMetodo","1");
             map.addAttribute("teoInicial", "");
+            map.addAttribute("hypothesesHtml", "");
         }
         else{
             Solucion solucion = solucionManager.getSolucion(resuel.getDemopendiente(),username);
@@ -272,6 +277,7 @@ public class InferController {
             );
             map.addAttribute("elegirMetodo",response.getCambiarMetodo());
             map.addAttribute("formula",response.getHistorial());
+            map.addAttribute("hypothesesHtml", response.getHypothesesHtml() != null ? response.getHypothesesHtml() : "");
         }
 
         List <Categoria> showCategorias = new LinkedList<>();
@@ -528,7 +534,16 @@ public class InferController {
         InferResponse response = new InferResponse(crudOp, resuelveManager, disponeManager, simboloManager);
         PredicadoId predicadoid = new PredicadoId();
         predicadoid.setLogin(username);
-        Term statementTerm = crudOp.findStatement(response, nStatement, username, resuelveManager, disponeManager);
+        Resuelve resuel     = resuelveManager.getResuelveByUserAndTeoNum(username,nTeo,false,simboloManager);
+        Solucion solucion   = solucionManager.getSolucion(Integer.parseInt(nSol),username);
+        Term typedTerm      = solucion.getTypedTerm();
+        Term formula        = resuel.getTeorema().getTeoTerm().evaluar(resuel.getVariables());//.setToPrinting(resuel.getVariables(),simboloManager);
+        String casesTmp     = solucion.getCaseAnalysis();
+        Term caseAnTmp      = (casesTmp.equals("")?null:CombUtilities.getTerm(casesTmp, username, simboloManager));
+        Term methodTmp      = ProofMethodUtilities.getTerm(solucion.getMethod());
+        List<Term> activeHyps = crudOp.getActiveHypotheses(formula, methodTmp, caseAnTmp, username);
+
+        Term statementTerm = crudOp.findStatement(response, nStatement, username, resuelveManager, disponeManager, activeHyps);
         if (response.getError() != null){
             return response;
         }
@@ -547,12 +562,7 @@ public class InferController {
                 leibnizTerm = null;
                 leibniz = "";
             }
-        }   
-
-        Resuelve resuel     = resuelveManager.getResuelveByUserAndTeoNum(username,nTeo,false,simboloManager);
-        Solucion solucion   = solucionManager.getSolucion(Integer.parseInt(nSol),username);
-        Term typedTerm      = solucion.getTypedTerm();
-        Term formula        = resuel.getTeorema().getTeoTerm().evaluar(resuel.getVariables());//.setToPrinting(resuel.getVariables(),simboloManager);
+        }
         // CHECK formula pudiera ser una igualdad y pasar por equival trans usando arboles de derivacion
         String metodo       = solucion.getMethod();
         String cases        = solucion.getCaseAnalysis();
@@ -738,6 +748,40 @@ public class InferController {
 
         if (!objectMethod.getIsRecursiveMethod()){
             finalProof = objectMethod.finishedBaseMethodProof(formulaBeingProved, newProof, username, resuelveManager, simboloManager);
+            // If DS or DT did not close against a DB theorem, check active DE hypotheses (exact match, no instantiation)
+            if (activeHyps != null && !activeHyps.isEmpty()
+                    && !formulaBeingProved.traducBD().equals(finalProof.type().traducBD())
+                    && ("DS".equals(objectMethod.getMethodStr()) || "DT".equals(objectMethod.getMethodStr()))) {
+                try {
+                    Term expr = finalProof.type();
+                    Term initialExpr = ((App) expr).q.body();
+                    Term finalExpr = ((App) ((App) expr).p).q.body();
+                    Term goalBody = ((App) formulaBeingProved).q.body();
+                    if ("DS".equals(objectMethod.getMethodStr()) && goalBody.equals(initialExpr)) {
+                        for (int hIdx = 0; hIdx < activeHyps.size(); hIdx++) {
+                            Term hEq = activeHyps.get(hIdx);
+                            Term hBody = ((App) hEq).q.body();
+                            if (hBody.equals(finalExpr)) {
+                                TypedH hypLeaf = new TypedH(hEq, "H" + (hIdx + 1));
+                                finalProof = new TypedApp(new TypedApp(new TypedS(finalProof.type()), finalProof), hypLeaf);
+                                break;
+                            }
+                        }
+                    } else if ("DT".equals(objectMethod.getMethodStr()) && finalExpr.equals(goalBody)) {
+                        for (int hIdx = 0; hIdx < activeHyps.size(); hIdx++) {
+                            Term hEq = activeHyps.get(hIdx);
+                            Term hBody = ((App) hEq).q.body();
+                            if (hBody.equals(initialExpr)) {
+                                TypedH hypLeaf = new TypedH(hEq, "H" + (hIdx + 1));
+                                finalProof = new TypedApp(finalProof, hypLeaf);
+                                break;
+                            }
+                        }
+                    }
+                } catch (TypeVerificationException ex) {
+                    Logger.getLogger(InferController.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
         }
         // Get the complete method in case it was not atomic
         Boolean isFinalSolution = formulaBeingProved.traducBD().equals(finalProof.type().traducBD());//.setToPrinting(resuel.getVariables(),simboloManager));
@@ -1026,6 +1070,19 @@ public class InferController {
                     }
                     formulaTerm = dispone.getMetateorema().getTeoTerm();
                 }
+                else if (teoid.substring(0, 3).equals("HY-") && !nSol.equals("new")) {
+                    Solucion solTmp = solucionManager.getSolucion(Integer.parseInt(nSol), username);
+                    String casesH = solTmp.getCaseAnalysis();
+                    Term caseAnH = (casesH.equals("") ? null : CombUtilities.getTerm(casesH, username, simboloManager));
+                    Term methodH = ProofMethodUtilities.getTerm(solTmp.getMethod());
+                    List<Term> hypsH = crudOp.getActiveHypotheses(formulaAnterior, methodH, caseAnH, username);
+                    int hIdx = Integer.parseInt(teoid.substring(3)) - 1;
+                    if (hIdx >= 0 && hIdx < hypsH.size()) {
+                        formulaTerm = hypsH.get(hIdx);
+                    } else {
+                        throw new ClassCastException("Error");
+                    }
+                }
             }
             else if ("SL".equals(newMethod)){
                 formulaTerm = resuelveAnterior.getTeorema().getTeoTerm().evaluar(resuelveAnterior.getVariables());//.setToPrinting(resuelveAnterior.getVariables(),simboloManager);
@@ -1033,7 +1090,7 @@ public class InferController {
 
             // ---- End of assigning "formulaTerm" 
             if (nSol.equals("new")) {
-                if ( ("CR".equals(newMethod) && formulaAnterior.containT() && ((opId=crudOp.binaryOperatorId(((App)formulaAnterior).q.body(),null,caseAn,username)) != 2) && (opId !=3) ) || // Right arrow ==> or left arrow <==
+                if ( (("CR".equals(newMethod) || "DE".equals(newMethod)) && (!formulaAnterior.containT() || (((opId=crudOp.binaryOperatorId(((App)formulaAnterior).q.body(),null,caseAn,username)) != 2) && (opId !=3))) ) || // Right arrow ==> or left arrow <==
                      ("AI".equals(newMethod) && formulaAnterior.containT() && (crudOp.binaryOperatorId(((App)formulaAnterior).q.body(),null,caseAn,username) != 5) ) || // Conjunction /\
                      ("MI".equals(newMethod) && formulaAnterior.containT() && (crudOp.binaryOperatorId(((App)formulaAnterior).q.body(),null,caseAn,username) != 1) )    // Equivalence ==
                     )
@@ -1088,12 +1145,26 @@ public class InferController {
                 String cases = solucion.getCaseAnalysis();
                 caseAn = (cases.equals("")?null:CombUtilities.getTerm(cases, username, simboloManager));
                 Term previousSt = crudOp.initStatement(formulaAnterior, methodTerm,caseAn,username);
-                if ( ("CR".equals(newMethod) && previousSt.containT() && ((opId=((Const)((App)((App)((App)previousSt).q.body()).p).p).getId()) != 2) && (opId !=3) ) || // Right arrow ==> or left arrow <==
+                if ( (("CR".equals(newMethod) || "DE".equals(newMethod)) && (!previousSt.containT() || (((opId=((Const)((App)((App)((App)previousSt).q.body()).p).p).getId()) != 2) && (opId !=3))) ) || // Right arrow ==> or left arrow <==
                      ("AI".equals(newMethod) && previousSt.containT() && (((Const)((App)((App)((App)previousSt).q.body()).p).p).getId() != 5) ) || // Conjunction /\
                      ("MI".equals(newMethod) && previousSt.containT() && (((Const)((App)((App)((App)previousSt).q.body()).p).p).getId() != 1) )    // Equivalence ==
                    )
                 {
                     throw new ClassCastException("Error");
+                }
+                // Soundness guard: GE cannot generalize a variable that occurs free in any active DE hypothesis
+                if ("GE".equals(newMethod) && previousSt.containT()) {
+                    Term geBody = ((App) previousSt).q.body();
+                    if (geBody instanceof App && ((App) geBody).q instanceof Bracket) {
+                        Var genVar = ((Bracket) ((App) geBody).q).x;
+                        List<Term> activeHyps = crudOp.getActiveHypotheses(formulaAnterior, ProofMethodUtilities.getTerm(solucion.getMethod()), caseAn, username);
+                        for (Term hEq : activeHyps) {
+                            Term hBody = ((App) hEq).q.body();
+                            if (hBody.occur(genVar)) {
+                                throw new ClassCastException("Error");
+                            }
+                        }
+                    }
                 }
                 boolean containT = previousSt.containT();
                 String nm;
@@ -1274,6 +1345,111 @@ public class InferController {
             methodTerm = crudOp.updateMethod(methodTerm!=null?methodTerm.toString():"",newMethod.replace('L','R'));
             solucion.setMetodo(methodTerm.toString());
             solucionManager.updateSolucion(solucion);
+        }
+        // Auto-close DE immediately if the new subgoal already matches an active hypothesis (base case I^H, e.g. p => p or p => (q => p))
+        if ("DE".equals(newMethod) && mesag == 0) {
+            List<Term> activeHypsAfterDe = crudOp.getActiveHypotheses(formulaAnterior, methodTerm, caseAn, username);
+            Term goalOfInnermostDe = crudOp.initStatement(formulaAnterior, methodTerm, caseAn, username);
+            Term subgoalAfterDe = (goalOfInnermostDe != null && goalOfInnermostDe.containT())
+                    ? com.calclogic.proof.DeductionMethodImpl.extractConsequent(goalOfInnermostDe)
+                    : null;
+            Term matchedHyp = null;
+            int matchedIdx = -1;
+            if (subgoalAfterDe != null && subgoalAfterDe.containT() && activeHypsAfterDe != null) {
+                Term subgoalBody = ((App) subgoalAfterDe).q.body();
+                for (int hIdx = 0; hIdx < activeHypsAfterDe.size(); hIdx++) {
+                    Term hEq = activeHypsAfterDe.get(hIdx);
+                    Term hBody = ((App) hEq).q.body();
+                    if (hBody.equals(subgoalBody)) {
+                        matchedHyp = hEq;
+                        matchedIdx = hIdx;
+                        break;
+                    }
+                }
+            }
+            if (matchedHyp != null) {
+                Stack<Term> methodStk = new Stack<>();
+                Stack<Term> fatherProofs = new Stack<>();
+                Stack<Term> formulasToProof = new Stack<>();
+                Term methodTermIter = methodTerm;
+                Term currentProofIter = solucion.getTypedTerm();
+                Term formulaIter = formulaAnterior;
+                while (methodTermIter instanceof App) {
+                    Term mLeft = ((App) methodTermIter).p;
+                    GenericProofMethod mObj = crudOp.returnProofMethodObject(mLeft.toString());
+                    if ("B".equals(mObj.getGroupMethod())) {
+                        methodStk.push(methodTermIter);
+                        formulasToProof.push(formulaIter);
+                        if (currentProofIter != null && ((App) methodTermIter).q instanceof App) {
+                            fatherProofs.push(((App) currentProofIter).p);
+                            currentProofIter = ((App) currentProofIter).q;
+                        }
+                        formulaIter = mObj.initFormula(formulaIter, (mObj instanceof CaseAnalysisMethodImpl ? caseAn : currentProofIter), username);
+                    } else {
+                        methodStk.push(mLeft);
+                        formulasToProof.push(formulaIter);
+                        boolean hasDBid = mObj instanceof ModusPonensMethodImpl ||
+                                mObj instanceof EquanimityFromLeftMethodImpl ||
+                                mObj instanceof EquanimityFromRightMethodImpl;
+                        formulaIter = mObj.initFormula(formulaIter, (mObj instanceof CaseAnalysisMethodImpl ? caseAn : currentProofIter),
+                                (hasDBid ? ((Const) mLeft).getId() + ":" + username : username));
+                    }
+                    methodTermIter = ((App) methodTermIter).q;
+                }
+                // Push the innermost DE itself
+                methodStk.push(methodTermIter);
+                formulasToProof.push(formulaIter);
+
+                Term finalProof = new TypedH(matchedHyp, "H" + (matchedIdx + 1));
+                boolean isFinalSolution = true;
+                GenericProofMethod aiObject = crudOp.returnProofMethodObject("AI");
+                while (!methodStk.isEmpty()) {
+                    Term methodTermAux = methodStk.pop();
+                    GenericProofMethod mObj = crudOp.returnProofMethodObject(methodTermAux.toString());
+                    if (isFinalSolution && methodTermAux instanceof Const) {
+                        if ("B".equals(mObj.getGroupMethod())) {
+                            isFinalSolution = false;
+                            response.setEndCase(true);
+                        } else if (mObj.getIsRecursiveMethod()) {
+                            boolean hasDBid = mObj instanceof ModusPonensMethodImpl ||
+                                    mObj instanceof EquanimityFromLeftMethodImpl ||
+                                    mObj instanceof EquanimityFromRightMethodImpl;
+                            finalProof = mObj.finishedLinearRecursiveMethodProof(
+                                    (hasDBid ? ((Const) methodTermAux).getId() + ":" + username : username),
+                                    formulasToProof.pop(), finalProof);
+                        } else {
+                            break;
+                        }
+                    }
+                    if (methodTermAux instanceof App) {
+                        Term m = ((App) methodTermAux).p;
+                        if (m != null) {
+                            mObj = crudOp.returnProofMethodObject(m.toString());
+                            if ("B".equals(mObj.getGroupMethod())) {
+                                finalProof = aiObject.finishedBranchedRecursiveMethodProof(username, fatherProofs.pop(), finalProof);
+                                if (isFinalSolution && !("AI".equals(m.toString()))) {
+                                    finalProof = mObj.finishedBranchedRecursiveMethodProof(username, null, finalProof);
+                                    formulasToProof.pop();
+                                } else if (isFinalSolution) {
+                                    formulasToProof.pop();
+                                }
+                            }
+                        }
+                    }
+                }
+                typedTerm = finalProof;
+                solucion.setTypedTerm(finalProof);
+                if (isFinalSolution && formulaAnterior.traducBD().equals(finalProof.type().traducBD())) {
+                    response.setResuelto("1");
+                    solucion.setResuelto(true);
+                    resuelveAnterior.setResuelto(true);
+                    resuelveManager.updateResuelve(resuelveAnterior);
+                }
+                solucionManager.updateSolucion(solucion);
+                response.generarHistorial(username, formulaAnterior, nTeo, typedTerm, true, false, methodTerm, caseAn);
+                response.setCambiarMetodo(response.getResuelto() != null && response.getResuelto().equals("1") ? "0" : "2");
+                return response;
+            }
         }
         response.generarHistorial(
             username, // user

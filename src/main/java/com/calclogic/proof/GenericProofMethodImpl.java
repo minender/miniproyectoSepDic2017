@@ -8,8 +8,10 @@ import com.calclogic.lambdacalculo.Var;
 import com.calclogic.lambdacalculo.Term;
 import com.calclogic.lambdacalculo.TypeVerificationException;
 import com.calclogic.lambdacalculo.TypedApp;
+import com.calclogic.lambdacalculo.TypedH;
 import com.calclogic.lambdacalculo.TypedI;
 import com.calclogic.lambdacalculo.TypedL;
+import com.calclogic.lambdacalculo.TypedM;
 import com.calclogic.service.DisponeManager;
 import com.calclogic.service.ResuelveManager;
 import com.calclogic.service.SimboloManager;
@@ -86,7 +88,7 @@ public class GenericProofMethodImpl implements GenericProofMethod{
     private void setIsRecursiveMethod(String method){
         if (method.equals("CR") || method.equals("CO") || method.equals("MP") || method.equals("AI") ||
             method.equals("GE") || method.equals("CA") || method.equals("MI") || method.equals("EO") ||
-            method.equals("OE") || method.equals("EE") || method.equals("WI")){
+            method.equals("OE") || method.equals("EE") || method.equals("WI") || method.equals("DE")){
             this.isRecursiveMethod = true;
         }
     }
@@ -164,6 +166,19 @@ public class GenericProofMethodImpl implements GenericProofMethod{
         Boolean noInstantiation = instantiationString.equals("");
         Boolean noLeibniz = leibnizString.equals("");
 
+        // Local hypothesis guards and transparent equivalence rewriting (c_{1} -> M_4)
+        if (A instanceof TypedH) {
+            if (!noInstantiation) {
+                throw new TypeVerificationException();
+            }
+            Term hBody = ((TypedH) A).getHypothesisBody();
+            if (hBody instanceof App && ((App) hBody).p instanceof App
+                    && ((App) ((App) hBody).p).p instanceof Const
+                    && ((Const) ((App) ((App) hBody).p).p).getId() == 1) {
+                A = new TypedM(4, 0, A, ((TypedH) A).getCombDBType(), user);
+            }
+        }
+
         // Direct, starting from one side, transitivity, weakening or strengthening method
         if ( ("D".equals(this.groupMethod)) || ("T".equals(this.groupMethod)) ) {
             Term C;       
@@ -171,12 +186,15 @@ public class GenericProofMethodImpl implements GenericProofMethod{
                 infer = A;
             }
             else if (noInstantiation){
+                Bracket safeLeibniz = A.containsAnyHypothesis()
+                        ? com.calclogic.lambdacalculo.DeductionTransformer.avoidCaptureForHypothesis(leibniz, A)
+                        : leibniz;
                 if (("T".equals(this.groupMethod)) && theoremHint instanceof App && ((App)theoremHint).p instanceof App &&
                      (C=((App)(((App)theoremHint).p)).p) != null && C instanceof Const &&
                      (((Const)C).getId() == 2 || ((Const)C).getId() == 3) ){
-                    infer = parityLeibniz(leibniz, A);
+                    infer = parityLeibniz(safeLeibniz, A);
                 }else {
-                    L = new TypedL(leibniz);
+                    L = new TypedL(safeLeibniz);
                     infer = new TypedApp(L,A);
                 } 
             }

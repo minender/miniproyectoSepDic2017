@@ -162,6 +162,14 @@ public abstract class Term implements Cloneable, Serializable{
     
     public abstract boolean containT();
     
+    public boolean usesHypothesis(Term h) {
+        return false;
+    }
+
+    public boolean containsAnyHypothesis() {
+        return false;
+    }
+
     public abstract void getAxioms(List<String> l);
     
     public abstract Term leibniz(int z, String subtermId, String thisId, SimboloManager s);
