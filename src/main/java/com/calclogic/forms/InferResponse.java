@@ -565,8 +565,16 @@ public class InferResponse extends GenericResponse{
         }catch(Exception e) {e.printStackTrace();}
     }
 
-    // Returns a HTML centered block with the text "No valid inference"
+    // Returns a HTML centered block with the text "No valid inference" plus any kernel diagnostic detail
     private String noValidInference(){
-        return centeredBlock(MicroServices.transformLaTexToHTML("$\\text{No valid inference}$"));
+        String base = centeredBlock(MicroServices.transformLaTexToHTML("$\\text{No valid inference}$"));
+        if (this.getError() != null && !this.getError().trim().isEmpty()) {
+            String safe = this.getError()
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
+            return base + "<div class='text-danger small text-center mt-1'>" + safe + "</div>";
+        }
+        return base;
     }
 }
