@@ -18,6 +18,7 @@ public class TestDB {
 		Class.forName("org.postgresql.Driver").newInstance();
 		// Establish connection to MySQL
 		Connection conn = DriverManager.getConnection(url, user, password);
+                System.out.println("Everything OK");
 		}
 		catch(Exception e)
 		{

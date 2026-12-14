@@ -37,7 +37,7 @@ public class ContradictionMethodImpl extends GenericProofMethodImpl implements C
     @Override
     public Term initFormula(Term beginFormula, Term proof, String usr){
         // This is saying: Â¬formula => false = T, but the notation must be prefix and the first operand goes to the right.
-        // So, here what is really expressed is: (=> false) (Â¬formula) = T.
+        // So, here what is really expressed is: (=> false) (!formula) = T.
         
         Term aux = ((App)beginFormula).q.body();
         aux = new App(new App(new Const(2,"c_{2}"),new Const(9,"c_{9}")), new App(new Const(7,"c_{7}"),aux));
@@ -74,12 +74,12 @@ public class ContradictionMethodImpl extends GenericProofMethodImpl implements C
             throws TypeVerificationException
     {
         formulaBeingProved = ((App)formulaBeingProved).q.body();
-        // This string says: ¬p => false == ¬(¬p)
+        // This string says: !p => false == !(!p)
         String str1 = "I^{[x_{112}:=c_{7} ("+formulaBeingProved+")]} A^{= (\\Phi_{b} c_{7}) (\\Phi_{b} (c_{2} c_{9}))}";
                 //"c_{1} (c_{7} (c_{7} x_{112})) (c_{2} c_{9} (c_{7} x_{112}))";
         //Term A1 = CombUtilities.getTerm(str1,null,null);
 
-        // This string says: ¬(¬p) == p
+        // This string says: !(!p) == p
         String str2 = "A^{= \\Phi_{} (\\Phi_{bb} c_{7} c_{7})}"; //"c_{1} x_{112} (c_{7} (c_{7} x_{112}))";
         //Term A2 = CombUtilities.getTerm(str2,null,null);
 

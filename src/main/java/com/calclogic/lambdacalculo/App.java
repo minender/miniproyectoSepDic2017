@@ -697,11 +697,11 @@ public class App extends Term{
                     stk.get(stk.size()-2) instanceof Bracket && stk.get(stk.size()-3) instanceof Bracket && 
                     ((Bracket)stk.get(stk.size()-2)).x.indice != ((Bracket)stk.get(stk.size()-3)).x.indice 
                    ) 
-                {System.out.println(p);System.out.println(q);
+                {
                  int quantOp = ((Const)stk.get(stk.size()-1)).id;
                  int boundVId = 
                  Math.max(((Bracket)stk.get(stk.size()-2)).x.indice,((Bracket)stk.get(stk.size()-3)).x.indice);
-                 System.out.println(boundVId);
+                 
                  if ((quantOp==4 || quantOp==5) && ((Bracket)stk.get(stk.size()-2)).t instanceof Const 
                       && ((Const)((Bracket)stk.get(stk.size()-2)).t).id == 8)
                      ((Bracket)stk.get(stk.size()-2)).x.indice = boundVId;
