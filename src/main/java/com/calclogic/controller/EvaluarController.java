@@ -14,22 +14,22 @@ import com.calclogic.entity.Usuario;
 import com.calclogic.forms.AgregarTeorema;
 import com.calclogic.forms.InsertFormula;
 import com.calclogic.forms.InsertarEvaluar;
-import com.calclogic.lambdacalculo.App;
-import com.calclogic.lambdacalculo.Corrida;
-import com.calclogic.lambdacalculo.Equation;
-import com.calclogic.lambdacalculo.Sust;
-import com.calclogic.lambdacalculo.Term;
-import com.calclogic.lambdacalculo.Tripla;
-import com.calclogic.parse.TermLexer;
-import com.calclogic.parse.TermParser;
-import com.calclogic.lambdacalculo.TypeVerificationException;
-import com.calclogic.lambdacalculo.TypedA;
-import com.calclogic.lambdacalculo.TypedI;
-import com.calclogic.lambdacalculo.TypedM;
-import com.calclogic.lambdacalculo.Var;
-import com.calclogic.parse.CombLexer;
-import com.calclogic.parse.CombParser;
-import com.calclogic.parse.CombUtilities;
+import org.calclogic.kernel.lambdacalculo.App;
+import org.calclogic.kernel.lambdacalculo.Corrida;
+import org.calclogic.kernel.lambdacalculo.Equation;
+import org.calclogic.kernel.lambdacalculo.Sust;
+import org.calclogic.kernel.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Tripla;
+import org.calclogic.kernel.parse.TermLexer;
+import org.calclogic.kernel.parse.TermParser;
+import org.calclogic.kernel.lambdacalculo.TypeVerificationException;
+import org.calclogic.kernel.lambdacalculo.TypedA;
+import org.calclogic.kernel.lambdacalculo.TypedI;
+import org.calclogic.kernel.lambdacalculo.TypedM;
+import org.calclogic.kernel.lambdacalculo.Var;
+import org.calclogic.kernel.parse.CombLexer;
+import org.calclogic.kernel.parse.CombParser;
+import org.calclogic.kernel.parse.CombUtilities;
 import com.calclogic.service.CategoriaManager;
 import com.calclogic.service.DisponeManager;
 import com.calclogic.service.MetateoremaManager;
@@ -47,13 +47,13 @@ import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.RecognitionException;
-import com.calclogic.parse.TermLexer;
-import com.calclogic.parse.TermParser;
-import com.calclogic.parse.IsNotInDBException;
-import com.calclogic.parse.ProofMethodUtilities;
-import com.calclogic.parse.TermUtilities;
-import com.calclogic.parse.ThrowingErrorListener;
-import com.calclogic.parse.TypeUtilities;
+import org.calclogic.kernel.parse.TermLexer;
+import org.calclogic.kernel.parse.TermParser;
+import org.calclogic.kernel.parse.IsNotInDBException;
+import org.calclogic.kernel.parse.ProofMethodUtilities;
+import org.calclogic.kernel.parse.TermUtilities;
+import org.calclogic.kernel.parse.ThrowingErrorListener;
+import org.calclogic.kernel.parse.TypeUtilities;
 import com.calclogic.service.PredicadoManager;
 import com.calclogic.service.SimboloManager;
 import org.antlr.v4.runtime.misc.ParseCancellationException;
@@ -153,10 +153,10 @@ public class EvaluarController {
                 
 	Term t = null;
         try {
-           t = parser.start_rule(username,simboloManager).value;
+           t = parser.start_rule(username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)).value;
            if (t.nPhi() > 0)
                t = new TypedA(t,"AdminTeoremas").type();
-           map.addAttribute("predicado", "$"+t.toStringLaTeX(simboloManager, "", null)+"$");
+           map.addAttribute("predicado", "$"+t.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager), "", null)+"$");
         }catch (ParseCancellationException e) {
            map.addAttribute("mensaje", e.getMessage());
            return "insertFormula";
@@ -210,8 +210,8 @@ public class EvaluarController {
         PredicadoId predicadoid = new PredicadoId();
         predicadoid.setLogin(username);
         String formula = insertFormula.getAlgorithm();
-        map.addAttribute("predicado", ""+TermUtilities.getTerm(formula, predicadoid, 
-                                                            predicadoManager, simboloManager) );
+        map.addAttribute("predicado", ""+TermUtilities.getTerm(formula, com.calclogic.adapter.LegacyAdapters.key(predicadoid), 
+                                                            com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)) );
         map.addAttribute("titulo","Su f&oacute;rmula en notaci&oacute;n aplicativa es:");
         map.addAttribute("url","latexToApplicative");
         
@@ -258,7 +258,7 @@ public class EvaluarController {
         try //si la sintanxis no es correcta ocurre una Exception
         {
             String[] boundVars = {""};
-            term = parser.start_rule(predicadoid, predicadoManager, simboloManager, boundVars).value;
+            term = parser.start_rule(com.calclogic.adapter.LegacyAdapters.key(predicadoid), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager), boundVars).value;
 //            term.setAlias(0);
 
         } /*catch (IsNotInDBException e) {

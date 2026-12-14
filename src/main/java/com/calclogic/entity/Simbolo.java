@@ -1,7 +1,7 @@
 package com.calclogic.entity;
 // Generated Feb 27, 2019 12:50:11 PM by Hibernate Tools 3.2.1.GA
 
-import com.calclogic.lambdacalculo.TypeVerificationException;
+import org.calclogic.kernel.lambdacalculo.TypeVerificationException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;

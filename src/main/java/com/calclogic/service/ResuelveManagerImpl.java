@@ -5,10 +5,10 @@ import com.calclogic.dao.SolucionDAO;
 import com.calclogic.entity.Resuelve;
 import com.calclogic.entity.Solucion;
 import com.calclogic.entity.Teorema;
-import com.calclogic.lambdacalculo.App;
-import com.calclogic.lambdacalculo.Var;
-import com.calclogic.parse.CombUtilities;
-import com.calclogic.parse.TermUtilities;
+import org.calclogic.kernel.lambdacalculo.App;
+import org.calclogic.kernel.lambdacalculo.Var;
+import org.calclogic.kernel.parse.CombUtilities;
+import org.calclogic.kernel.parse.TermUtilities;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -79,7 +79,7 @@ public class ResuelveManagerImpl implements ResuelveManager {
      */
     private void parseTheoremFromResuelveObject(Resuelve resuelve, SimboloManager s){
         Teorema teo = resuelve.getTeorema();
-        teo.setTeoTerm(CombUtilities.getTerm(teo.getEnunciado(),null,s));
+        teo.setTeoTerm(CombUtilities.getTerm(teo.getEnunciado(),null,com.calclogic.adapter.LegacyAdapters.symbols(s)));
     }
 
     /*

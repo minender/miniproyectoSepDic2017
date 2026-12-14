@@ -5,7 +5,7 @@ import com.calclogic.dao.SolucionDAO;
 import com.calclogic.entity.Teoria;
 import com.calclogic.entity.Solucion;
 import com.calclogic.entity.Teorema;
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Term;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

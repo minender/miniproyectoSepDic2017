@@ -3,10 +3,10 @@ package com.calclogic.service;
 import com.calclogic.dao.PredicadoDAO;
 import com.calclogic.entity.Predicado;
 import com.calclogic.entity.PredicadoId;
-import com.calclogic.lambdacalculo.App;
-import com.calclogic.lambdacalculo.Term;
-import com.calclogic.lambdacalculo.Var;
-import com.calclogic.parse.CombUtilities;
+import org.calclogic.kernel.lambdacalculo.App;
+import org.calclogic.kernel.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Var;
+import org.calclogic.kernel.parse.CombUtilities;
 
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;

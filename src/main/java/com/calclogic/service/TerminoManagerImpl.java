@@ -6,7 +6,7 @@ import com.calclogic.entity.Publicacion;
 import com.calclogic.entity.PublicacionId;
 import com.calclogic.entity.Termino;
 import com.calclogic.entity.TerminoId;
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Term;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -5,9 +5,9 @@
 package com.calclogic.forms;
 
 import java.util.ArrayList;
-import com.calclogic.lambdacalculo.App;
-import com.calclogic.lambdacalculo.Const;
-import com.calclogic.lambdacalculo.PasoInferencia;
+import org.calclogic.kernel.lambdacalculo.App;
+import org.calclogic.kernel.lambdacalculo.Const;
+import org.calclogic.kernel.lambdacalculo.PasoInferencia;
 import com.calclogic.service.SimboloManager;
 // import com.google.gson.JsonObject;
 // import com.google.gson.JsonParser;

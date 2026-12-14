@@ -3,7 +3,7 @@ package com.calclogic.service;
 import com.calclogic.dao.DisponeDAO;
 import com.calclogic.entity.Dispone;
 import com.calclogic.entity.Metateorema;
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Term;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

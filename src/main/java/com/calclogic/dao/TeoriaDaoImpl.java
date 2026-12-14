@@ -3,7 +3,7 @@ package com.calclogic.dao;
 import com.calclogic.entity.Teoria;
 import com.calclogic.entity.Teoria;
 import com.calclogic.entity.Teorema;
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Term;
 import java.util.List;
 import org.hibernate.SessionFactory;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -7,8 +7,8 @@ package com.calclogic.service;
 
 import com.calclogic.dao.PureCombsTheoremDAO;
 import com.calclogic.entity.PureCombsTheorem;
-import com.calclogic.lambdacalculo.Term;
-import com.calclogic.parse.CombUtilities;
+import org.calclogic.kernel.lambdacalculo.Term;
+import org.calclogic.kernel.parse.CombUtilities;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;

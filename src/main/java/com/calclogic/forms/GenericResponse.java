@@ -5,19 +5,12 @@
  */
 package com.calclogic.forms;
 
+import org.calclogic.kernel.proof.ProofFeedback;
+
 /**
+ * Legacy web response base class extending the decoupled kernel's {@link ProofFeedback}.
  *
  * @author ronald
  */
-public class GenericResponse {
-    
-    private String error;
-    
-    public String getError() {
-        return error;
-    }
-    
-    public void setError(String err) {
-        error = err;
-    }
+public class GenericResponse extends ProofFeedback {
 }

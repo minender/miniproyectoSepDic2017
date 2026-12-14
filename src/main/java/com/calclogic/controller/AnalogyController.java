@@ -6,13 +6,13 @@ import com.calclogic.entity.Simbolo;
 import com.calclogic.entity.Solucion;
 import com.calclogic.entity.Teorema;
 import com.calclogic.entity.Usuario;
-import com.calclogic.lambdacalculo.Const;
-import com.calclogic.lambdacalculo.ProofAnalogyEngine;
-import com.calclogic.lambdacalculo.Term;
-import com.calclogic.lambdacalculo.TypeVerificationException;
-import com.calclogic.lambdacalculo.TypedA;
-import com.calclogic.parse.CombUtilities;
-import com.calclogic.proof.CrudOperations;
+import org.calclogic.kernel.lambdacalculo.Const;
+import org.calclogic.kernel.lambdacalculo.ProofAnalogyEngine;
+import org.calclogic.kernel.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.TypeVerificationException;
+import org.calclogic.kernel.lambdacalculo.TypedA;
+import org.calclogic.kernel.parse.CombUtilities;
+import org.calclogic.kernel.proof.CrudOperations;
 import com.calclogic.service.PredicadoManager;
 import com.calclogic.service.ResuelveManager;
 import com.calclogic.service.SimboloManager;
@@ -89,7 +89,7 @@ public class AnalogyController {
             if (sol != null && sol.isResuelto() && sol.getDemostracion() != null && !sol.getDemostracion().trim().isEmpty()) {
                 Term proof = sol.getTypedTerm();
                 if (proof == null) {
-                    proof = CombUtilities.getTerm(sol.getDemostracion(), username, simboloManager);
+                    proof = CombUtilities.getTerm(sol.getDemostracion(), username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                 }
                 if (proof != null) {
                     return new SolvedSource(res, sol, proof);
@@ -123,7 +123,7 @@ public class AnalogyController {
                 if (constIds.isEmpty()) {
                     continue;
                 }
-                Term teoComb = CombUtilities.getTerm(t.getEnunciado(), username, simboloManager);
+                Term teoComb = CombUtilities.getTerm(t.getEnunciado(), username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                 if (teoComb == null) {
                     continue;
                 }
@@ -172,7 +172,7 @@ public class AnalogyController {
             return response;
         }
 
-        TypedA.setResuelveManager(resuelveManager, simboloManager);
+        // Context is bound per-request by KernelContextInterceptor
         SolvedSource source = loadSolvedSource(username, idTeo);
         if (source == null) {
             response.put("historial",
@@ -212,7 +212,7 @@ public class AnalogyController {
             ProofAnalogyEngine.AnalogyResult res = analogies.get(i);
             String combStr = res.targetStatement.traducBD().toString();
             boolean alreadyProved = existingStatements.contains(combStr);
-            String latex = res.targetStatement.toStringLaTeX(simboloManager, "", null);
+            String latex = res.targetStatement.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager), "", null);
 
             String defaultNum = source.resuelve.getNumeroteorema() + ".analog" + (i + 1);
             String origName = source.resuelve.getNombreteorema();
@@ -284,7 +284,7 @@ public class AnalogyController {
             return response;
         }
 
-        TypedA.setResuelveManager(resuelveManager, simboloManager);
+        // Context is bound per-request by KernelContextInterceptor
         Usuario usuario = usuarioManager.getUsuario(username);
         SolvedSource source = loadSolvedSource(username, idTeo);
         if (source == null) {
@@ -365,7 +365,7 @@ public class AnalogyController {
             return response;
         }
 
-        TypedA.setResuelveManager(resuelveManager, simboloManager);
+        // Context is bound per-request by KernelContextInterceptor
         Teorema goalTeo = teoremaManager.getTeorema(idTeo, simboloManager);
         if (goalTeo == null || goalTeo.getPureCombsTheorem() == null) {
             response.put("historial", "<div class='alert alert-secondary'>Theorem not found or has no pure combinator hash.</div>");
@@ -423,7 +423,7 @@ public class AnalogyController {
                     ProofAnalogyEngine.AnalogyResult res = analogies.get(i);
                     if (res.targetStatement.traducBD().toString().equals(goalComb)) {
                         foundCount++;
-                        String latex = res.targetStatement.toStringLaTeX(simboloManager, "", null);
+                        String latex = res.targetStatement.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager), "", null);
                         html.append("<div class='card mb-3 p-3' style='border:1px solid #28a745; border-radius:6px;'>");
                         html.append("<div class='mb-2'><strong>Verified Proof Found from (")
                             .append(escapeHtml(src.resuelve.getNumeroteorema())).append("):</strong> $$")
@@ -485,7 +485,7 @@ public class AnalogyController {
             return response;
         }
 
-        TypedA.setResuelveManager(resuelveManager, simboloManager);
+        // Context is bound per-request by KernelContextInterceptor
         Usuario usuario = usuarioManager.getUsuario(username);
         Teorema goalTeo = teoremaManager.getTeorema(goalTeoId, simboloManager);
         SolvedSource src = loadSolvedSource(username, srcTeoId);

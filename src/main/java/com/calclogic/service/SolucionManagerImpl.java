@@ -6,10 +6,10 @@ import com.calclogic.entity.Solucion;
 import com.calclogic.entity.Resuelve;
 import com.calclogic.entity.Teorema;
 import com.calclogic.entity.Usuario;
-import com.calclogic.lambdacalculo.Term;
-import com.calclogic.lambdacalculo.TypedA;
-import com.calclogic.parse.CombUtilities;
-import com.calclogic.proof.CrudOperations;
+import org.calclogic.kernel.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.TypedA;
+import org.calclogic.kernel.parse.CombUtilities;
+import org.calclogic.kernel.proof.CrudOperations;
 
 import java.util.HashMap;
 import java.util.List;
@@ -151,7 +151,7 @@ public class SolucionManagerImpl implements SolucionManager {
     public Solucion getSolucion(int id, String user){
         Solucion solucion = solucionDAO.getSolucion(id);
         if (!solucion.getDemostracion().equals("")) {
-            solucion.setTypedTermNotStrProof(CombUtilities.getTerm(solucion.getDemostracion(),user,TypedA.sm_));
+            solucion.setTypedTermNotStrProof(CombUtilities.getTerm(solucion.getDemostracion(),user,TypedA.symbols()));
             solucion.setProofCrudOperations(crudOp);
         }
         /*else // case when all the proof was erased by the go back button

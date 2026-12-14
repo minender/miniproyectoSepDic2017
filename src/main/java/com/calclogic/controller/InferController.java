@@ -15,21 +15,21 @@ import com.calclogic.forms.InferResponse;
 import com.calclogic.forms.InfersForm;
 import com.calclogic.forms.InstResponse;
 import com.calclogic.forms.SubstResponse;
-import com.calclogic.lambdacalculo.App;
-import com.calclogic.lambdacalculo.Bracket;
-import com.calclogic.lambdacalculo.Const;
-import com.calclogic.lambdacalculo.Equation;
-import com.calclogic.lambdacalculo.Sust;
-import com.calclogic.lambdacalculo.Var;
-import com.calclogic.lambdacalculo.Term;
-import com.calclogic.lambdacalculo.TypeVerificationException;
-import com.calclogic.lambdacalculo.TypedA;
-import com.calclogic.lambdacalculo.TypedApp;
-import com.calclogic.lambdacalculo.TypedH;
-import com.calclogic.lambdacalculo.TypedI;
-import com.calclogic.lambdacalculo.TypedS;
-import com.calclogic.parse.ProofMethodUtilities;
-import com.calclogic.parse.TermUtilities;
+import org.calclogic.kernel.lambdacalculo.App;
+import org.calclogic.kernel.lambdacalculo.Bracket;
+import org.calclogic.kernel.lambdacalculo.Const;
+import org.calclogic.kernel.lambdacalculo.Equation;
+import org.calclogic.kernel.lambdacalculo.Sust;
+import org.calclogic.kernel.lambdacalculo.Var;
+import org.calclogic.kernel.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.TypeVerificationException;
+import org.calclogic.kernel.lambdacalculo.TypedA;
+import org.calclogic.kernel.lambdacalculo.TypedApp;
+import org.calclogic.kernel.lambdacalculo.TypedH;
+import org.calclogic.kernel.lambdacalculo.TypedI;
+import org.calclogic.kernel.lambdacalculo.TypedS;
+import org.calclogic.kernel.parse.ProofMethodUtilities;
+import org.calclogic.kernel.parse.TermUtilities;
 import com.calclogic.service.ResuelveManager;
 import com.calclogic.service.SolucionManager;
 import com.calclogic.service.UsuarioManager;
@@ -40,19 +40,19 @@ import com.calclogic.service.PredicadoManager;
 import com.calclogic.service.MostrarCategoriaManager;
 import com.calclogic.service.SimboloManager;
 import com.calclogic.externalservices.MicroServices;
-import com.calclogic.lambdacalculo.TypedM;
-import com.calclogic.lambdacalculo.TypedTerm;
-import com.calclogic.parse.CombUtilities;
+import org.calclogic.kernel.lambdacalculo.TypedM;
+import org.calclogic.kernel.lambdacalculo.TypedTerm;
+import org.calclogic.kernel.parse.CombUtilities;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import com.calclogic.proof.CaseAnalysisMethodImpl;
-import com.calclogic.proof.CrudOperations;
-import com.calclogic.proof.EquanimityFromLeftMethodImpl;
-import com.calclogic.proof.EquanimityFromRightMethodImpl;
-import com.calclogic.proof.GenericProofMethod;
-import com.calclogic.proof.ProofBoolean;
-import com.calclogic.proof.MetaTheorem;
-import com.calclogic.proof.ModusPonensMethodImpl;
+import org.calclogic.kernel.proof.CaseAnalysisMethodImpl;
+import org.calclogic.kernel.proof.CrudOperations;
+import org.calclogic.kernel.proof.EquanimityFromLeftMethodImpl;
+import org.calclogic.kernel.proof.EquanimityFromRightMethodImpl;
+import org.calclogic.kernel.proof.GenericProofMethod;
+import org.calclogic.kernel.proof.ProofBoolean;
+import org.calclogic.kernel.proof.MetaTheorem;
+import org.calclogic.kernel.proof.ModusPonensMethodImpl;
 import com.calclogic.service.TeoremaManager;
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -240,14 +240,14 @@ public class InferController {
         map.addAttribute("leibniz","");
         
         if (solId.equals("new")){
-            map.addAttribute("formula","Theorem "+nTeo+":<br> <center>$"+formula.toStringLaTeX(simboloManager,"",null)+"$</center> Proof:");
+            map.addAttribute("formula","Theorem "+nTeo+":<br> <center>$"+formula.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null)+"$</center> Proof:");
             map.addAttribute("elegirMetodo","1");
             map.addAttribute("teoInicial", "");
             map.addAttribute("hypothesesHtml", "");
         }
         else{
             Solucion solucion = solucionManager.getSolucion(resuel.getDemopendiente(),username);
-            infersForm.setHistorial("Theorem "+nTeo+":<br> <center>$"+formula.toStringLaTeX(simboloManager,"",null)+"$</center> Proof:");  
+            infersForm.setHistorial("Theorem "+nTeo+":<br> <center>$"+formula.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null)+"$</center> Proof:");  
             InferResponse response = new InferResponse(crudOp, resuelveManager, disponeManager, simboloManager);
             Term typedTerm = solucion.getTypedTerm();
             Term method = null;
@@ -273,7 +273,7 @@ public class InferController {
                 true,
                 (method == null || ProofBoolean.isWaitingMethod(method)?false:true),
                 method,
-                (solucion.getCaseAnalysis().equals("")?null:CombUtilities.getTerm(solucion.getCaseAnalysis(), username, simboloManager))
+                (solucion.getCaseAnalysis().equals("")?null:CombUtilities.getTerm(solucion.getCaseAnalysis(), username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)))
             );
             map.addAttribute("elegirMetodo",response.getCambiarMetodo());
             map.addAttribute("formula",response.getHistorial());
@@ -345,21 +345,21 @@ public class InferController {
         PredicadoId predicadoid = new PredicadoId();
         predicadoid.setLogin(username);
         
-        Term statementTerm = crudOp.findStatement(response, nStatement, username, resuelveManager, disponeManager);
+        Term statementTerm = crudOp.findStatement(response, nStatement, username, com.calclogic.adapter.LegacyAdapters.theorems(resuelveManager, simboloManager), com.calclogic.adapter.LegacyAdapters.metatheorems(disponeManager));
         if (response.getError() != null){
             return response;
         }
         // CREATE THE INSTANTIATION
         ArrayList<Object> arr = null;
         if (!instanciacion.equals("")){
-            arr=TermUtilities.instanciate(instanciacion, predicadoid, predicadoManager, simboloManager);
+            arr=TermUtilities.instanciate(instanciacion, com.calclogic.adapter.LegacyAdapters.key(predicadoid), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
         }
         if (arr == null)
-            response.setInstantiation(statementTerm.type().toStringLaTeX(simboloManager, "", null));
+            response.setInstantiation(statementTerm.type().toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager), "", null));
         else {// (ArrayList<Var>)arr.get(0), (ArrayList<Term>)arr.get(1)
             try {
             TypedI I = new TypedI(new Sust((ArrayList<Var>)arr.get(0), (ArrayList<Term>)arr.get(1)));
-            response.setInstantiation(new TypedApp(I,statementTerm).type().toStringLaTeX(simboloManager, "", null));
+            response.setInstantiation(new TypedApp(I,statementTerm).type().toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager), "", null));
             }
             catch (TypeVerificationException e) {
                 e.printStackTrace();
@@ -421,8 +421,8 @@ public class InferController {
         PredicadoId predicadoid=new PredicadoId();
         predicadoid.setLogin(username);
         
-        Term statementTerm = crudOp.findStatement(response, nStatement, username, resuelveManager, disponeManager);
-        statementTerm = statementTerm.type().setToPrint(simboloManager);
+        Term statementTerm = crudOp.findStatement(response, nStatement, username, com.calclogic.adapter.LegacyAdapters.theorems(resuelveManager, simboloManager), com.calclogic.adapter.LegacyAdapters.metatheorems(disponeManager));
+        statementTerm = statementTerm.type().setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
         if (response.getError() != null){
             return response;
         }
@@ -463,7 +463,7 @@ public class InferController {
             boolean zUnifiable = true;
 
             if (!leibniz.equals("")){
-                leibnizTerm =TermUtilities.getTerm(leibniz, predicadoid, predicadoManager, simboloManager);
+                leibnizTerm =TermUtilities.getTerm(leibniz, com.calclogic.adapter.LegacyAdapters.key(predicadoid), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                 eq = new Equation(leibnizTerm,lastLine);
                 sust = eq.mgu(/*simboloManager,*/true);
                 if (sust != null) // si z no es de tipo atomico, no se puede unificar en primer orden
@@ -490,8 +490,8 @@ public class InferController {
                 for (int i=0; i<freeVars.length; i++) {
                     int j = sust.getVars().indexOf(new Var(freeVars[i].toCharArray()[0]));
                     if (j != -1) {
-                        sustFormatC[i] = sust.getTerms().get(j).toStringFormatC(simboloManager,"",0,"substitutionButtonsId."+freeVars[i]);
-                        sustLatex[i] = sust.getTerms().get(j).toStringLaTeXWithInputs(simboloManager,"","substitutionButtonsId."+freeVars[i]);
+                        sustFormatC[i] = sust.getTerms().get(j).toStringFormatC(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",0,"substitutionButtonsId."+freeVars[i]);
+                        sustLatex[i] = sust.getTerms().get(j).toStringLaTeXWithInputs(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"","substitutionButtonsId."+freeVars[i]);
                     }
                     else {
                         sustFormatC[i] = "";
@@ -539,11 +539,11 @@ public class InferController {
         Term typedTerm      = solucion.getTypedTerm();
         Term formula        = resuel.getTeorema().getTeoTerm().evaluar(resuel.getVariables());//.setToPrinting(resuel.getVariables(),simboloManager);
         String casesTmp     = solucion.getCaseAnalysis();
-        Term caseAnTmp      = (casesTmp.equals("")?null:CombUtilities.getTerm(casesTmp, username, simboloManager));
+        Term caseAnTmp      = (casesTmp.equals("")?null:CombUtilities.getTerm(casesTmp, username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)));
         Term methodTmp      = ProofMethodUtilities.getTerm(solucion.getMethod());
         List<Term> activeHyps = crudOp.getActiveHypotheses(formula, methodTmp, caseAnTmp, username);
 
-        Term statementTerm = crudOp.findStatement(response, nStatement, username, resuelveManager, disponeManager, activeHyps);
+        Term statementTerm = crudOp.findStatement(response, nStatement, username, com.calclogic.adapter.LegacyAdapters.theorems(resuelveManager, simboloManager), com.calclogic.adapter.LegacyAdapters.metatheorems(disponeManager), activeHyps);
         if (response.getError() != null){
             return response;
         }
@@ -551,13 +551,13 @@ public class InferController {
         // CREATE THE INSTANTIATION
         ArrayList<Object> arr = null;
         if (!instanciacion.equals("")){
-            arr=TermUtilities.instanciate(instanciacion, predicadoid, predicadoManager, simboloManager);
+            arr=TermUtilities.instanciate(instanciacion, com.calclogic.adapter.LegacyAdapters.key(predicadoid), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
         }
 
         // CREATE LEIBNIZ
         Term leibnizTerm = null;
         if (!leibniz.equals("")){
-            leibnizTerm =TermUtilities.lambda(leibniz, predicadoid, predicadoManager, simboloManager);
+            leibnizTerm =TermUtilities.lambda(leibniz, com.calclogic.adapter.LegacyAdapters.key(predicadoid), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
             if ( ((Bracket)leibnizTerm).isIdFunction()) {
                 leibnizTerm = null;
                 leibniz = "";
@@ -567,7 +567,7 @@ public class InferController {
         String metodo       = solucion.getMethod();
         String cases        = solucion.getCaseAnalysis();
         Term methodTerm     = ProofMethodUtilities.getTerm(metodo);
-        Term caseAn         = (cases.equals("")?null:CombUtilities.getTerm(cases, username, simboloManager));
+        Term caseAn         = (cases.equals("")?null:CombUtilities.getTerm(cases, username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)));
         Term methodTermIter = methodTerm;
         
         Stack<Term> methodStk       = new Stack<>();
@@ -666,7 +666,7 @@ public class InferController {
                            Term instan = st.pop();
                            List<Var> vars = ((Sust)instan.type()).getVars();
                            List<Term> terms = ((Sust)instan.type()).getTerms();
-                           String[] newVars = aux.type().stFreeVars(simboloManager).split(",");
+                           String[] newVars = aux.type().stFreeVars(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)).split(",");
                            List<Var> vars2 = new ArrayList<Var>();
                            List<Term> terms2 = new ArrayList<Term>();
                            for (int k=0; k<newVars.length; k++) {
@@ -685,7 +685,7 @@ public class InferController {
                            infer = aux; 
                         while (!st.isEmpty()) {infer = new TypedApp(st.pop(),infer);}
                     } else if (auxType.containT() && aux instanceof TypedApp) {
-                        Term left = CombUtilities.getTerm((ys=='s'?"S ":"")+"(I^{[x_{112},x_{113}:="+((App)((App)((App)auxType).q.body()).p).q+","+((App)((App)auxType).q.body()).q+"]} A^{= (\\Phi_{bb} \\Phi_{b} c_{2}) (\\Phi_{cb} c_{3} \\Phi_{cb})})",username,TypedA.sm_);
+                        Term left = CombUtilities.getTerm((ys=='s'?"S ":"")+"(I^{[x_{112},x_{113}:="+((App)((App)((App)auxType).q.body()).p).q+","+((App)((App)auxType).q.body()).q+"]} A^{= (\\Phi_{bb} \\Phi_{b} c_{2}) (\\Phi_{cb} c_{3} \\Phi_{cb})})",username,TypedA.symbols());
                         infer = new TypedApp(left,aux);
                     }
                     else
@@ -747,7 +747,7 @@ public class InferController {
         Term finalProof = newProof;
 
         if (!objectMethod.getIsRecursiveMethod()){
-            finalProof = objectMethod.finishedBaseMethodProof(formulaBeingProved, newProof, username, resuelveManager, simboloManager);
+            finalProof = objectMethod.finishedBaseMethodProof(formulaBeingProved, newProof, username, com.calclogic.adapter.LegacyAdapters.theorems(resuelveManager, simboloManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
             // If DS or DT did not close against a DB theorem, check active DE hypotheses (exact match, no instantiation)
             if (activeHyps != null && !activeHyps.isEmpty()
                     && !formulaBeingProved.traducBD().equals(finalProof.type().traducBD())
@@ -890,7 +890,7 @@ public class InferController {
         }
         else{
             method = (solucion.getMethod().equals("")?null:ProofMethodUtilities.getTerm(solucion.getMethod()));
-            caseAn = (solucion.getCaseAnalysis().equals("")?null:CombUtilities.getTerm(solucion.getCaseAnalysis(), username, simboloManager));
+            caseAn = (solucion.getCaseAnalysis().equals("")?null:CombUtilities.getTerm(solucion.getCaseAnalysis(), username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)));
             Term currentMethod = crudOp.currentMethod(method);
             boolean isWaitingMethod = !ProofBoolean.isBaseMethod(currentMethod);
             if (!solucion.getMethod().equals("") && isWaitingMethod){
@@ -988,7 +988,7 @@ public class InferController {
             String cases = solucion.getCaseAnalysis();
             if (!previousMethod.equals("")) {
                 methodTerm = ProofMethodUtilities.getTerm(previousMethod);
-                caseAn = (cases.equals("")?null:CombUtilities.getTerm(cases, username, simboloManager));
+                caseAn = (cases.equals("")?null:CombUtilities.getTerm(cases, username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)));
             }
 
             typedTerm = solucion.getTypedTerm();
@@ -1073,7 +1073,7 @@ public class InferController {
                 else if (teoid.substring(0, 3).equals("HY-") && !nSol.equals("new")) {
                     Solucion solTmp = solucionManager.getSolucion(Integer.parseInt(nSol), username);
                     String casesH = solTmp.getCaseAnalysis();
-                    Term caseAnH = (casesH.equals("") ? null : CombUtilities.getTerm(casesH, username, simboloManager));
+                    Term caseAnH = (casesH.equals("") ? null : CombUtilities.getTerm(casesH, username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)));
                     Term methodH = ProofMethodUtilities.getTerm(solTmp.getMethod());
                     List<Term> hypsH = crudOp.getActiveHypotheses(formulaAnterior, methodH, caseAnH, username);
                     int hIdx = Integer.parseInt(teoid.substring(3)) - 1;
@@ -1109,7 +1109,7 @@ public class InferController {
                 else {
                     // Arguments: 1) associated Resuelve object, 2) if it is solved, 3) binary tree of the proof, 4) demonstration method, 5) CrudOperations object
                     boolean containT = (formulaTerm == null?true:formulaTerm.containT());
-                    formulaTerm = (formulaTerm == null?null:formulaTerm.setToPrint(simboloManager));
+                    formulaTerm = (formulaTerm == null?null:formulaTerm.setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)));
                     String nm;
                     if ((newMethod.equals("DS")||newMethod.equals("DT")||newMethod.equals("CO")||
                          newMethod.equals("MI")||newMethod.equals("CA")||
@@ -1117,14 +1117,14 @@ public class InferController {
                          && !containT)
                         if (newMethod.equals("CA")) {
                            caseAn = CaseAnalysisMethodImpl.parseCases(username, instanciacion.split(":=")[1], 
-                                                          formulaTerm, predicadoManager, simboloManager);
+                                                          formulaTerm, com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                            solucion = new Solucion(resuelveAnterior, false, (newMethod.equals("DS")||newMethod.equals("DT")?formulaTerm:null), (((Const)((App)((App)formulaTerm).p).p).getId() == 1?"EO ":"EE ")+newMethod+":"+caseAn, crudOp);
                         } else
                            solucion = new Solucion(resuelveAnterior, false, (newMethod.equals("DS")||newMethod.equals("DT")?formulaTerm:null), (((Const)((App)((App)formulaTerm).p).p).getId() == 1?"EO ":"EE ")+newMethod, crudOp);
                     else
                         if (newMethod.equals("CA")) {
                            caseAn = CaseAnalysisMethodImpl.parseCases(username, instanciacion.split(":=")[1], 
-                                                          formulaTerm, predicadoManager, simboloManager);
+                                                          formulaTerm, com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                            solucion = new Solucion(resuelveAnterior, false, (newMethod.equals("DS")||newMethod.equals("DT")?formulaTerm:null), newMethod+":"+caseAn, crudOp);
                         }
                         else
@@ -1143,7 +1143,7 @@ public class InferController {
                 solucion = solucionManager.getSolucion(Integer.parseInt(nSol),username); 
                 methodTerm = crudOp.updateMethod(solucion.getMethod(), newMethod);
                 String cases = solucion.getCaseAnalysis();
-                caseAn = (cases.equals("")?null:CombUtilities.getTerm(cases, username, simboloManager));
+                caseAn = (cases.equals("")?null:CombUtilities.getTerm(cases, username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)));
                 Term previousSt = crudOp.initStatement(formulaAnterior, methodTerm,caseAn,username);
                 if ( (("CR".equals(newMethod) || "DE".equals(newMethod)) && (!previousSt.containT() || (((opId=((Const)((App)((App)((App)previousSt).q.body()).p).p).getId()) != 2) && (opId !=3))) ) || // Right arrow ==> or left arrow <==
                      ("AI".equals(newMethod) && previousSt.containT() && (((Const)((App)((App)((App)previousSt).q.body()).p).p).getId() != 5) ) || // Conjunction /\
@@ -1174,10 +1174,10 @@ public class InferController {
                      && !containT) {
                     methodTerm = crudOp.eraseMethod(methodTerm.toString());
                     methodTerm = crudOp.updateMethod(methodTerm!=null?methodTerm.toString():"", 
-                    (((Const)((App)((App)previousSt.setToPrint(simboloManager)).p).p).getId() == 1?"EO ":"EE "));
+                    (((Const)((App)((App)previousSt.setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager))).p).p).getId() == 1?"EO ":"EE "));
                     if (newMethod.equals("CA")) {
                         caseAn = CaseAnalysisMethodImpl.parseCases(username, instanciacion.split(":=")[1], 
-                                                          formulaTerm.setToPrint(simboloManager), predicadoManager, simboloManager);
+                                                          formulaTerm.setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                         methodTerm = crudOp.updateMethod(methodTerm.toString(), newMethod+":"+caseAn);
                     } else
                         methodTerm = crudOp.updateMethod(methodTerm.toString(), newMethod);
@@ -1194,7 +1194,7 @@ public class InferController {
                            containT = true;
                        }
                        // Este setToPrint es muy necesario
-                       int inerOp = crudOp.binaryOperatorId(aux.setToPrint(simboloManager), null,caseAn,username);
+                       int inerOp = crudOp.binaryOperatorId(aux.setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)), null,caseAn,username);
                        if (newMethod.equals("SL") && containT && (inerOp == 1 || inerOp == 15)) {
                            methodTerm = crudOp.eraseMethod(methodTerm.toString());
                            methodTerm = crudOp.updateMethod(methodTerm!=null?methodTerm.toString():"", "OE");
@@ -1213,16 +1213,16 @@ public class InferController {
                         if (!aux.containT()) {
                            methodTerm = crudOp.eraseMethod(methodTerm.toString());
                            methodTerm = crudOp.updateMethod(methodTerm!=null?methodTerm.toString():"", 
-                                (((Const)((App)((App)aux.setToPrint(simboloManager)).p).p).getId() == 1?"EO ":"EE "));
+                                (((Const)((App)((App)aux.setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager))).p).p).getId() == 1?"EO ":"EE "));
                            methodTerm = crudOp.updateMethod(methodTerm.toString(), newMethod);
                            solucion.setMetodo(methodTerm.toString());
                         }
                         if (teoid.substring(3,teoid.length()).equals(nTeo)) {
                            formulaTerm = crudOp.initStatement(formulaTerm, methodTerm, caseAn, username);
                         }
-                        formulaTerm = formulaTerm.setToPrint(simboloManager);
+                        formulaTerm = formulaTerm.setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                         typedTerm = crudOp.addFirstLineSubProof(username,formulaTerm, solucion.getTypedTerm(),
-                                                                methodTerm, simboloManager);
+                                                                methodTerm, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                         solucion.setTypedTerm(typedTerm);
                     }
                     solucionManager.updateSolucion(solucion);       
@@ -1295,7 +1295,7 @@ public class InferController {
                 else {
                     formulaTerm = formulaTerm.body();
                     typedTerm = crudOp.addFirstLineSubProof(username,formulaTerm, solucion.getTypedTerm(), 
-                                                            methodTerm, simboloManager);
+                                                            methodTerm, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                     solucion.setTypedTerm(typedTerm);
                     solucionManager.updateSolucion(solucion);
                 }       
@@ -1351,7 +1351,7 @@ public class InferController {
             List<Term> activeHypsAfterDe = crudOp.getActiveHypotheses(formulaAnterior, methodTerm, caseAn, username);
             Term goalOfInnermostDe = crudOp.initStatement(formulaAnterior, methodTerm, caseAn, username);
             Term subgoalAfterDe = (goalOfInnermostDe != null && goalOfInnermostDe.containT())
-                    ? com.calclogic.proof.DeductionMethodImpl.extractConsequent(goalOfInnermostDe)
+                    ? org.calclogic.kernel.proof.DeductionMethodImpl.extractConsequent(goalOfInnermostDe)
                     : null;
             Term matchedHyp = null;
             int matchedIdx = -1;
@@ -1469,15 +1469,15 @@ public class InferController {
             response.setErrorParser2("1");
             Teorema t =teoremaManager.getTeorema(Integer.parseInt(newMethod.substring(2)), simboloManager);
     
-            Term newTerm = new TypedA(t.getTeoTerm(),username).type().setToPrint(simboloManager);
-            String formulaDer = ((App)((App)newTerm).p).q.toStringLaTeX(simboloManager,"",null);
-            String formulaIzq = ((App)newTerm).q.toStringLaTeX(simboloManager,"",null);
+            Term newTerm = new TypedA(t.getTeoTerm(),username).type().setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
+            String formulaDer = ((App)((App)newTerm).p).q.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null);
+            String formulaIzq = ((App)newTerm).q.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null);
             Term operatorTerm = ((App)((App)newTerm).p).p;
             
             formulaDer = "\\cssId{d}{\\class{teoremaClick}{\\style{cursor:pointer; color:#08c;}{"+ formulaDer + "}}}";
             formulaIzq = "\\cssId{i}{\\class{teoremaClick}{\\style{cursor:pointer; color:#08c;}{"+ formulaIzq + "}}}";
 
-            String operatorLaTeX = operatorTerm.toStringLaTeX(simboloManager,"",null);     
+            String operatorLaTeX = operatorTerm.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null);     
             
             response.setErrorParser3(formulaIzq+"$ $"+ operatorLaTeX +"$ $" + formulaDer);
         }
@@ -1510,7 +1510,7 @@ public class InferController {
         // Specific case, we use the 3.7 one. The others should be obtained from a template in the database
         TypedA A = new TypedA(nTheo, username);
         Term metaTheo = MetaTheorem.metaTheorem3(A, A.getCombDBType(), username).type();
-        String str = MicroServices.transformLaTexToHTML("$~~~"+metaTheo.toStringLaTeX(simboloManager,"MT-"+nTheo,null)+"$");
+        String str = MicroServices.transformLaTexToHTML("$~~~"+metaTheo.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"MT-"+nTheo,null)+"$");
         str = "("+nTheo+")" + " with Metatheorem (" + "3.7" +"):<span id=clickMT"+nTheo+">" + str + "</span>";
 
         JSONObject json = new JSONObject();

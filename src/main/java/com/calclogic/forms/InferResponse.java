@@ -6,28 +6,28 @@
 package com.calclogic.forms;
 
 import com.calclogic.entity.Resuelve;
-import com.calclogic.proof.ProofBoolean;
-import com.calclogic.lambdacalculo.App;
-import com.calclogic.lambdacalculo.Const;
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.proof.ProofBoolean;
+import org.calclogic.kernel.lambdacalculo.App;
+import org.calclogic.kernel.lambdacalculo.Const;
+import org.calclogic.kernel.lambdacalculo.Term;
 import com.calclogic.service.DisponeManager;
 import com.calclogic.service.ResuelveManager;
 import com.calclogic.service.SimboloManager;
 import com.calclogic.externalservices.MicroServices;
-import com.calclogic.lambdacalculo.TypedA;
-import com.calclogic.lambdacalculo.TypedH;
-import com.calclogic.lambdacalculo.TypedM;
-import com.calclogic.lambdacalculo.TypedTerm;
-import com.calclogic.parse.CombUtilities;
-import com.calclogic.parse.TermUtilities;
-import com.calclogic.proof.CaseAnalysisMethodImpl;
-import com.calclogic.proof.CrudOperations;
-import com.calclogic.proof.EqualityToOperator;
-import com.calclogic.proof.EquanimityFromLeftMethodImpl;
-import com.calclogic.proof.EquanimityFromRightMethodImpl;
-import com.calclogic.proof.GenericProofMethod;
-import com.calclogic.proof.ModusPonensMethodImpl;
-import com.calclogic.proof.OperatorToEquality;
+import org.calclogic.kernel.lambdacalculo.TypedA;
+import org.calclogic.kernel.lambdacalculo.TypedH;
+import org.calclogic.kernel.lambdacalculo.TypedM;
+import org.calclogic.kernel.lambdacalculo.TypedTerm;
+import org.calclogic.kernel.parse.CombUtilities;
+import org.calclogic.kernel.parse.TermUtilities;
+import org.calclogic.kernel.proof.CaseAnalysisMethodImpl;
+import org.calclogic.kernel.proof.CrudOperations;
+import org.calclogic.kernel.proof.EqualityToOperator;
+import org.calclogic.kernel.proof.EquanimityFromLeftMethodImpl;
+import org.calclogic.kernel.proof.EquanimityFromRightMethodImpl;
+import org.calclogic.kernel.proof.GenericProofMethod;
+import org.calclogic.kernel.proof.ModusPonensMethodImpl;
+import org.calclogic.kernel.proof.OperatorToEquality;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import com.calclogic.service.ProofTemplateManager;
@@ -235,7 +235,7 @@ public class InferResponse extends GenericResponse{
                     && typedTerm.type().traducBD().equals(formula.traducBD())) {
                 Term inner = objectMethod.deleteFinishProof(typedTerm);
                 if (inner instanceof TypedH) {
-                    String hLatex = ((App) inner.type()).q.body().toStringLaTeX(simboloManager, "", null);
+                    String hLatex = ((App) inner.type()).q.body().toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager), "", null);
                     header += centeredBlock("$" + hLatex + "~~~-~\\text{st}~(H)$");
                 }
                 closingComment = objectMethod.closingComment(typedTerm, formula, (hasDBid?nTeo+":"+user:user));
@@ -325,14 +325,14 @@ public class InferResponse extends GenericResponse{
             throws Exception
     {
         if ( (method != null && !(method instanceof Const))||(isRootTeorem && method instanceof Const) ){ // en plena recursion
-            return newTerm.toStringLaTeX(simboloManager,"",null);
+            return newTerm.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null);
         }
         else if ("DS".equals(clickable))  // End of the impression
-            return "\\cssId{teoremaMD}{\\style{cursor:pointer; color:#08c;}{"+ newTerm.toStringLaTeX(simboloManager,"",null) + "}}";
+            return "\\cssId{teoremaMD}{\\style{cursor:pointer; color:#08c;}{"+ newTerm.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null) + "}}";
         else if ("SL".equals(clickable) || "TL".equals(clickable)) { // End of the impression
-            newTerm = newTerm.setToPrint(s);
-            String formulaDer = ((App)((App)newTerm).p).q.toStringLaTeX(simboloManager,"",null);
-            String formulaIzq = ((App)newTerm).q.toStringLaTeX(simboloManager,"",null);
+            newTerm = newTerm.setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(s));
+            String formulaDer = ((App)((App)newTerm).p).q.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null);
+            String formulaIzq = ((App)newTerm).q.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null);
             Term operatorTerm = ((App)((App)newTerm).p).p;
             
             // The Starting From One Side method only admits reflexive operators
@@ -350,11 +350,11 @@ public class InferResponse extends GenericResponse{
             formulaDer = "\\cssId{d}{\\class{teoremaClick}{\\style{cursor:pointer; color:#08c;}{"+ formulaDer + "}}}";
             formulaIzq = "\\cssId{i}{\\class{teoremaClick}{\\style{cursor:pointer; color:#08c;}{"+ formulaIzq + "}}}";
 
-            String operatorLaTeX = operatorTerm.toStringLaTeX(simboloManager,"",null);
+            String operatorLaTeX = operatorTerm.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null);
             return formulaIzq+"$ $"+ operatorLaTeX +"$ $" + formulaDer;
         }
         else{ // clickable.equals("n")
-            return newTerm.toStringLaTeX(simboloManager,"",null);
+            return newTerm.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null);
         }
     }
     
@@ -413,7 +413,7 @@ public class InferResponse extends GenericResponse{
         sb.append("<ul style=\"list-style-type:none; padding-left:5px; margin-bottom:10px;\">");
         for (int i = 0; i < hyps.size(); i++) {
             int num = i + 1;
-            String latex = hyps.get(i).toStringLaTeX(simboloManager, "", null);
+            String latex = hyps.get(i).toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager), "", null);
             sb.append("<li style=\"margin-bottom:4px;\">");
             sb.append("<span id=\"hypIdName").append(num).append("\" class=\"teoIdName\" ")
               .append("onclick=\"selectHypothesisInitial('HY-").append(num).append("');\" ")
@@ -505,16 +505,16 @@ public class InferResponse extends GenericResponse{
         }
         // This occurs when there is only one line in the proof and the first inference is invalid
         if (typedTerm!=null && type == null && !valida && !recursive){
-            this.setHistorial(this.getHistorial() + header + centeredBlock("$"+typedTerm.toStringLaTeXLabeled(simboloManager)) + noValidInference());
+            this.setHistorial(this.getHistorial() + header + centeredBlock("$"+typedTerm.toStringLaTeXLabeled(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager))) + noValidInference());
             return;
         }
         if (typedTerm!=null && type == null && valida && !recursive) { // Case where what we want to print is the first line
             String firstLine;
             if(naturalSide){
-                firstLine = ((App)((App)typedTerm).p).q.toStringLaTeXLabeled(simboloManager);  
-                this.setHistorial(this.getHistorial() + header + "<br>Assuming H1: $" + ((App)typedTerm).q.toStringLaTeX(simboloManager, "", null) + "$" + centeredBlock("$"+firstLine));
+                firstLine = ((App)((App)typedTerm).p).q.toStringLaTeXLabeled(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));  
+                this.setHistorial(this.getHistorial() + header + "<br>Assuming H1: $" + ((App)typedTerm).q.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager), "", null) + "$" + centeredBlock("$"+firstLine));
             }else {
-                firstLine = typedTerm.toStringLaTeXLabeled(simboloManager);
+                firstLine = typedTerm.toStringLaTeXLabeled(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
                 this.setHistorial(this.getHistorial() + header + centeredBlock("$"+firstLine));
             }
             return;
@@ -549,7 +549,10 @@ public class InferResponse extends GenericResponse{
             }
         } else {
             this.setHistorial(objectMethod.setBaseMethodProof(
-                this.getHistorial(), user, typedTerm, solved, resuelveManager, disponeManager, simboloManager
+                this.getHistorial(), user, typedTerm, solved,
+                com.calclogic.adapter.LegacyAdapters.theorems(resuelveManager, simboloManager),
+                com.calclogic.adapter.LegacyAdapters.metatheorems(disponeManager),
+                com.calclogic.adapter.LegacyAdapters.symbols(simboloManager)
             ));
 
             historial = header + centeredBlock("$"+historial);

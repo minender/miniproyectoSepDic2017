@@ -1,8 +1,8 @@
 package com.calclogic.service;
 
 import com.calclogic.entity.Solucion;
-import com.calclogic.lambdacalculo.PasoInferencia;
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.PasoInferencia;
+import org.calclogic.kernel.lambdacalculo.Term;
 import java.util.List;
 import java.util.HashMap;
 

@@ -3,7 +3,7 @@ package com.calclogic.service;
 import com.calclogic.entity.PureCombsTheorem;
 import com.calclogic.entity.Resuelve;
 import com.calclogic.entity.Teorema;
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Term;
 import java.util.List;
 
 /**

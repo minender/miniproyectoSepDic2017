@@ -38,27 +38,27 @@ import com.calclogic.forms.MostrarCategoriaForm;
 import com.calclogic.forms.Registro;
 import com.calclogic.forms.UsuarioGuardar;
 import com.calclogic.forms.teoremasSolucion;
-import com.calclogic.lambdacalculo.App;
-import com.calclogic.lambdacalculo.Brackear;
-import com.calclogic.lambdacalculo.Comprobacion;
-import com.calclogic.lambdacalculo.Const;
-import com.calclogic.lambdacalculo.Sust;
+import org.calclogic.kernel.lambdacalculo.App;
+import org.calclogic.kernel.lambdacalculo.Brackear;
+import org.calclogic.kernel.lambdacalculo.Comprobacion;
+import org.calclogic.kernel.lambdacalculo.Const;
+import org.calclogic.kernel.lambdacalculo.Sust;
 import com.calclogic.service.TerminoManager;
 import com.calclogic.service.UsuarioManager;
-import com.calclogic.lambdacalculo.Term;
-import com.calclogic.lambdacalculo.Tokenizar;
-import com.calclogic.lambdacalculo.TypeVerificationException;
-import com.calclogic.lambdacalculo.TypedA;
-import com.calclogic.lambdacalculo.TypedApp;
-import com.calclogic.lambdacalculo.TypedI;
-import com.calclogic.lambdacalculo.TypedS;
-import com.calclogic.lambdacalculo.Var;
-import com.calclogic.parse.CombUtilities;
-import com.calclogic.parse.IsNotInDBException;
-import com.calclogic.parse.ProofMethodUtilities;
-import com.calclogic.parse.TermLexer;
-import com.calclogic.parse.TermParser;
-import com.calclogic.proof.CrudOperations;
+import org.calclogic.kernel.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Tokenizar;
+import org.calclogic.kernel.lambdacalculo.TypeVerificationException;
+import org.calclogic.kernel.lambdacalculo.TypedA;
+import org.calclogic.kernel.lambdacalculo.TypedApp;
+import org.calclogic.kernel.lambdacalculo.TypedI;
+import org.calclogic.kernel.lambdacalculo.TypedS;
+import org.calclogic.kernel.lambdacalculo.Var;
+import org.calclogic.kernel.parse.CombUtilities;
+import org.calclogic.kernel.parse.IsNotInDBException;
+import org.calclogic.kernel.parse.ProofMethodUtilities;
+import org.calclogic.kernel.parse.TermLexer;
+import org.calclogic.kernel.parse.TermParser;
+import org.calclogic.kernel.proof.CrudOperations;
 import com.calclogic.service.CategoriaManager;
 import com.calclogic.service.DisponeManager;
 import com.calclogic.service.MateriaManager;
@@ -615,7 +615,7 @@ public class PerfilController {
             if (solucion.getCaseAnalysis().equals("")) 
                 cases = null;
             else
-                cases = CombUtilities.getTerm(solucion.getCaseAnalysis(), username, simboloManager);
+                cases = CombUtilities.getTerm(solucion.getCaseAnalysis(), username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
             
             response.generarHistorial(username, teorema, nTeo,typedTerm, true,false,ProofMethodUtilities.getTerm(solucion.getMethod()),cases);
             return response;
@@ -830,14 +830,14 @@ public class PerfilController {
         try{ //si la sintanxis no es correcta ocurre una Exception
             String[] boundVars = {""};
             String freeVars;
-            teoTerm = parser.start_rule(predicadoid2,predicadoManager,simboloManager,boundVars).value;
+            teoTerm = parser.start_rule(com.calclogic.adapter.LegacyAdapters.key(predicadoid2),com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager),com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),boundVars).value;
             freeVars = teoTerm.stFreeVars();
             String bndVars = teoTerm.getBoundVarsComma();
             String variables = bndVars + ";" + freeVars;
             teoTerm = teoTerm.toEquality(freeVars);
             Term teoTermBD = teoTerm.traducBD();
             String stTeoTermBD = teoTermBD.toString();
-            teoTermBD = CombUtilities.getTerm(stTeoTermBD, username, simboloManager);
+            teoTermBD = CombUtilities.getTerm(stTeoTermBD, username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
             if (teoTermBD.type() == null)
                 throw new TypeVerificationException();
             // teoTerm.getType(simboloManager);
@@ -1025,8 +1025,8 @@ public class PerfilController {
         Resuelve resuelve = resuelveManager.getResuelveByUserAndTeorema(username, teoId, false
                                                                         ,simboloManager);
         
-        String teoC = teoTerm.evaluar(resuelve.getVariables()).toStringFormatC(simboloManager,"",0,"teoremaSymbolsId_").replace("\\", "\\\\");
-        String teoInputs = teoTerm.toStringLaTeXWithInputs(simboloManager,"","teoremaSymbolsId_").replace("\\", "\\\\");
+        String teoC = teoTerm.evaluar(resuelve.getVariables()).toStringFormatC(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",0,"teoremaSymbolsId_").replace("\\", "\\\\");
+        String teoInputs = teoTerm.toStringLaTeXWithInputs(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"","teoremaSymbolsId_").replace("\\", "\\\\");
         
         /*
         try {
@@ -1129,13 +1129,13 @@ public class PerfilController {
         try{ //si la sintanxis no es correcta ocurre una Exception
         
             String[] boundVars = {""};
-            teoTerm =parser.start_rule(predicadoid2,predicadoManager,simboloManager,boundVars).value;
+            teoTerm =parser.start_rule(com.calclogic.adapter.LegacyAdapters.key(predicadoid2),com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager),com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),boundVars).value;
             String bndVars = teoTerm.getBoundVarsComma();
             //System.out.println(teoTerm+"\nold: "+boundVars[0]+" new: "+bndVars);
             // Guardando info en caso de error
-            //String teoC = teoTerm.evaluar(resuelve.getVariables()).toStringFormatC(simboloManager,"",0,"teoremaSymbolsId_").replace("\\", "\\\\");
-            String teoC = teoTerm.toStringFormatC(simboloManager,"",0,"teoremaSymbolsId_").replace("\\", "\\\\");
-            String teoInputs = teoTerm.toStringLaTeXWithInputs(simboloManager,"","teoremaSymbolsId_").replace("\\", "\\\\");
+            //String teoC = teoTerm.evaluar(resuelve.getVariables()).toStringFormatC(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",0,"teoremaSymbolsId_").replace("\\", "\\\\");
+            String teoC = teoTerm.toStringFormatC(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",0,"teoremaSymbolsId_").replace("\\", "\\\\");
+            String teoInputs = teoTerm.toStringLaTeXWithInputs(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"","teoremaSymbolsId_").replace("\\", "\\\\");
             map.addAttribute("teoremaC", teoC);
             map.addAttribute("teoremaInputs", teoInputs);
 //                teoTerm.setAlias(0);
@@ -1148,7 +1148,7 @@ public class PerfilController {
             teoTerm = teoTerm.toEquality(vars);
             Term teoTermBD = teoTerm.traducBD();
             String stTeoTermBD = teoTermBD.toString();
-            teoTermBD = CombUtilities.getTerm(stTeoTermBD, username, simboloManager);
+            teoTermBD = CombUtilities.getTerm(stTeoTermBD, username, com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
             if (teoTermBD.type() == null)
                 throw new TypeVerificationException();
 
@@ -1498,7 +1498,7 @@ public class PerfilController {
                 {
                     //System.out.println(terminoManager.getTermino(terminoid));
                     String[] boundVars = {""};
-                    term=parser.start_rule(predicadoid2,predicadoManager,simboloManager,boundVars).value;
+                    term=parser.start_rule(com.calclogic.adapter.LegacyAdapters.key(predicadoid2),com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager),com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),boundVars).value;
                     predicado.setAliases(term.aliases(""));
                     
                     //term.setAlias(predicadoid.getAlias());
@@ -1694,7 +1694,7 @@ public class PerfilController {
         for (String var : tk.getVars()) 
             aux=new App(aux,new Var(var.charAt(0)));
         aux = aux.evaluar();
-        String term=aux.toStringLaTeX(simboloManager,"",null).replace("\\", "\\\\");
+        String term=aux.toStringLaTeX(com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),"",null).replace("\\", "\\\\");
         //String termino;
         //termino = term.replace("\\","" ).replace("}", "").replaceAll("[_][{]", "");
         Usuario usr = usuarioManager.getUsuario(username);
@@ -1845,7 +1845,7 @@ public class PerfilController {
             try //si la sintanxis no es correcta ocurre una Exception
             {
                 String[] boundVars = {""};
-                term=parser.start_rule(predicadoid2,predicadoManager,simboloManager,boundVars).value;
+                term=parser.start_rule(com.calclogic.adapter.LegacyAdapters.key(predicadoid2),com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager),com.calclogic.adapter.LegacyAdapters.symbols(simboloManager),boundVars).value;
                 //term.alias=alias;
                 //aqui se traduce y luego se llama a toString para tener el
                 //combinador en String

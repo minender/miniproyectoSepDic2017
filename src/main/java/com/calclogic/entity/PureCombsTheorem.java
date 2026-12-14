@@ -5,7 +5,7 @@
  */
 package com.calclogic.entity;
 
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Term;
 import java.util.HashSet;
 import java.util.Set;
 import javax.persistence.Column;

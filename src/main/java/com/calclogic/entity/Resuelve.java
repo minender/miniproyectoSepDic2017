@@ -1,9 +1,9 @@
 package com.calclogic.entity;
 // Generated Mar 20, 2017 12:50:11 PM by Hibernate Tools 3.2.1.GA
 
-import com.calclogic.lambdacalculo.App;
-import com.calclogic.lambdacalculo.Const;
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.App;
+import org.calclogic.kernel.lambdacalculo.Const;
+import org.calclogic.kernel.lambdacalculo.Term;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Comparator;

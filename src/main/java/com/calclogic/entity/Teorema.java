@@ -3,7 +3,7 @@ package com.calclogic.entity;
 
 
 import com.fasterxml.jackson.databind.deser.std.StringArrayDeserializer;
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Term;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;

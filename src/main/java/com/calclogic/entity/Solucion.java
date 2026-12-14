@@ -1,18 +1,18 @@
 package com.calclogic.entity;
 // Generated Mar 20, 2017 12:50:11 PM by Hibernate Tools 3.2.1.GA
 
-import com.calclogic.lambdacalculo.App;
-import com.calclogic.lambdacalculo.Const;
-import com.calclogic.lambdacalculo.Term;
-import com.calclogic.lambdacalculo.TypedApp;
-import com.calclogic.lambdacalculo.TypeVerificationException;
-import com.calclogic.lambdacalculo.TypedA;
-import com.calclogic.lambdacalculo.TypedM;
-import com.calclogic.lambdacalculo.TypedTerm;
-import com.calclogic.proof.CrudOperations;
-import com.calclogic.proof.ProofBoolean;
-import com.calclogic.parse.CombUtilities;
-import com.calclogic.proof.GenericProofMethod;
+import org.calclogic.kernel.lambdacalculo.App;
+import org.calclogic.kernel.lambdacalculo.Const;
+import org.calclogic.kernel.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.TypedApp;
+import org.calclogic.kernel.lambdacalculo.TypeVerificationException;
+import org.calclogic.kernel.lambdacalculo.TypedA;
+import org.calclogic.kernel.lambdacalculo.TypedM;
+import org.calclogic.kernel.lambdacalculo.TypedTerm;
+import org.calclogic.kernel.proof.CrudOperations;
+import org.calclogic.kernel.proof.ProofBoolean;
+import org.calclogic.kernel.parse.CombUtilities;
+import org.calclogic.kernel.proof.GenericProofMethod;
 import com.calclogic.service.SimboloManager;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -171,7 +171,7 @@ public class Solucion implements java.io.Serializable {
         String metaTheo = sub1.replace(metaTheoT);
 
         try {
-          Term newProof = new TypedApp(((App)((App)((App)father).p).q).p, CombUtilities.getTerm(metaTheo,user,TypedA.sm_));
+          Term newProof = new TypedApp(((App)((App)((App)father).p).q).p, CombUtilities.getTerm(metaTheo,user,TypedA.symbols()));
           newProof = new TypedApp(new TypedApp(((App)((App)father).p).p, newProof),((App)father).q);
           return newProof;
         }
@@ -311,7 +311,7 @@ public class Solucion implements java.io.Serializable {
             return 2;
         }
         else {
-            typedTerm = mergeSubProofs(((App)auxTypedTerm.type().setToPrint(s)).q, li, user);
+            typedTerm = mergeSubProofs(((App)auxTypedTerm.type().setToPrint(com.calclogic.adapter.LegacyAdapters.symbols(s))).q, li, user);
             demostracion = typedTerm.toString();
             return 1;
         }

@@ -1,7 +1,7 @@
 package com.calclogic.entity;
 // Generated Mar 20, 2017 12:50:11 PM by Hibernate Tools 3.2.1.GA
 
-import com.calclogic.lambdacalculo.Term;
+import org.calclogic.kernel.lambdacalculo.Term;
 
 //import org.eclipse.jdt.internal.compiler.ast.ThisReference;
 import org.springframework.util.SerializationUtils;

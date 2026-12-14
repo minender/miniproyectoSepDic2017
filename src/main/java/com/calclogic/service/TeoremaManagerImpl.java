@@ -6,8 +6,8 @@ import com.calclogic.dao.SolucionDAO;
 import com.calclogic.entity.PureCombsTheorem;
 import com.calclogic.entity.Resuelve;
 import com.calclogic.entity.Teorema;
-import com.calclogic.lambdacalculo.Term;
-import com.calclogic.parse.CombUtilities;
+import org.calclogic.kernel.lambdacalculo.Term;
+import org.calclogic.kernel.parse.CombUtilities;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -248,7 +248,7 @@ public class TeoremaManagerImpl implements TeoremaManager {
     public Teorema getTeorema(int id, SimboloManager s) {
         Teorema teo = teoremaDAO.getTeorema(id);
         if (teo != null) {
-            teo.setTeoTerm(CombUtilities.getTerm(teo.getEnunciado(),null,s));
+            teo.setTeoTerm(CombUtilities.getTerm(teo.getEnunciado(),null,com.calclogic.adapter.LegacyAdapters.symbols(s)));
         }
         return teo;
     }
