@@ -40,6 +40,9 @@ public class MicroServices {
      * @return The transformed string, or the same original one if there was an exception
      */
     private static String StringToStringThroughJson(String stringToEdit, String serverURL, String propertyName){
+        if (serverURL == null || serverURL.trim().isEmpty()) {
+            return stringToEdit;
+        }
         JSONObject json = new JSONObject();
         json.put(propertyName, stringToEdit);
         HttpPost post = new HttpPost(serverURL);

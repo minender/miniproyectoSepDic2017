@@ -485,10 +485,10 @@ $(function() {
     
     // "Infer" button
     $("#BtnInferir").click(async function(ev){ 
+        ev.preventDefault();
         if (buttonsEnabled){
             await setInputValueOnParser('leibnizSymbolsId');
             await setSubstitutionOnInput('substitutionButtonsId');  
-            ev.preventDefault();
             $("#Btn").val("Inferir");
             var formData = form.serialize();
             $("#loadingModal").css('display','inline-block');
@@ -508,10 +508,10 @@ $(function() {
                     }
                     $("#loadingModal").css('display','none');
                     if(data.errorParser2 !== null){
-                        alert(data.Parser2);
+                        alert(data.errorParser2);
                     }
                     else if(data.errorParser3 !== null){
-                        alert(data.Parser3);
+                        alert(data.errorParser3);
                     }
                     else{
                         $('#formula').html(data.historial);

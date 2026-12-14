@@ -604,6 +604,7 @@ public class InferController {
             infer = objectMethod.createOneStepInfer(username,statementTerm, arr, instanciacion, (Bracket)leibnizTerm, leibniz, resuel.getTeorema().getTeoTerm());
         }
         catch(TypeVerificationException e) { // If something went wrong building the new step of the proof
+            if (e.getMessage() != null && !e.getMessage().trim().isEmpty()) { response.setKernelError(e.getMessage()); }
             response.generarHistorial(username,formula, nTeo,typedTerm,false,true, methodTerm, caseAn);
             return response;
         }
@@ -642,7 +643,7 @@ public class InferController {
             ys = (id==2?'s':'y');
         }
             
-        boolean otherIter = false;
+        boolean otherIter = false; String firstKernelError = null;
         while ((otherIter || newProof == null) && i < 2) {
 
             try {
@@ -719,7 +720,10 @@ public class InferController {
                 }
             }
             catch (TypeVerificationException e) {
+                if (i == 0 && e.getMessage() != null && !e.getMessage().trim().isEmpty()) { firstKernelError = e.getMessage(); }
                 if (i==1 && newProofAux == null/*(i == 1 && !onlyOneLine) || (i == 1 && j == 1)*/){
+                    String diag = (firstKernelError != null) ? firstKernelError : e.getMessage();
+                    if (diag != null && !diag.trim().isEmpty()) { response.setKernelError(diag); }
                     response.generarHistorial(username,formula, nTeo,typedTerm,false,true,methodTerm,caseAn);
                     return response;
                 }

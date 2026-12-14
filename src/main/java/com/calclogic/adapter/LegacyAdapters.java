@@ -36,6 +36,9 @@ public final class LegacyAdapters {
     }
 
     public static AbbreviationKey key(PredicadoId id) {
-        return id == null ? null : new AbbreviationKey(id.getAlias(), id.getLogin());
+        return id == null ? null : new AbbreviationKey(
+            id.getAlias() == null ? "" : id.getAlias(),
+            id.getLogin() == null ? "" : id.getLogin()
+        );
     }
 }

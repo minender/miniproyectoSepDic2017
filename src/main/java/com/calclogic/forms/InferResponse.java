@@ -46,6 +46,7 @@ public class InferResponse extends GenericResponse{
 
     private String errorParser2;
     private String errorParser3;
+    private String kernelError;
 
     // Indicates if the users are at a step in which they have to select the proof method.
     // When it is "0", the option to select method does not appear.
@@ -180,6 +181,14 @@ public class InferResponse extends GenericResponse{
 
     public void setErrorParser3(String errorParser3) {
         this.errorParser3 = errorParser3;
+    }
+
+    public String getKernelError() {
+        return kernelError;
+    }
+
+    public void setKernelError(String kernelError) {
+        this.kernelError = kernelError;
     }
     /**
      * This function adds a proof of just one step into a bigger proof, 
@@ -568,12 +577,12 @@ public class InferResponse extends GenericResponse{
     // Returns a HTML centered block with the text "No valid inference" plus any kernel diagnostic detail
     private String noValidInference(){
         String base = centeredBlock(MicroServices.transformLaTexToHTML("$\\text{No valid inference}$"));
-        if (this.getError() != null && !this.getError().trim().isEmpty()) {
-            String safe = this.getError()
+        if (this.kernelError != null && !this.kernelError.trim().isEmpty()) {
+            String safe = this.kernelError
                 .replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;");
-            return base + "<div class='text-danger small text-center mt-1'>" + safe + "</div>";
+            return base + "<div class='text-danger small text-center mt-1 kernel-diagnostic' style='font-family:monospace;'>" + safe + "</div>";
         }
         return base;
     }
