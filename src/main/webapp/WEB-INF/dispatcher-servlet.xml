@@ -26,6 +26,9 @@
     <mvc:resources mapping="/static/**" location="/resources/"/>
     <mvc:default-servlet-handler />
     <mvc:annotation-driven />
+    <mvc:interceptors>
+        <bean class="com.calclogic.adapter.KernelContextInterceptor" />
+    </mvc:interceptors>
    
     <!--<bean id="aspecto" class="com.calclogic.service.Aspectos" />
     <aop:aspectj-autoproxy />-->
@@ -145,31 +148,18 @@
     <bean id="proofTemplateDAO" class="com.calclogic.dao.ProofTemplateDaoImpl"></bean>
     <bean id="proofTemplateManager" class="com.calclogic.service.ProofTemplateManagerImpl"></bean>
 
-    <bean id="crudOp" class="com.calclogic.proof.CrudOperationsImpl"></bean>
-    <bean id="genericMethod" class="com.calclogic.proof.GenericProofMethodImpl"></bean>
-    <bean id="andIntroduction" class="com.calclogic.proof.AndIntroductionMethodImpl"></bean>
-    <bean id="caseAnalysis" class="com.calclogic.proof.CaseAnalysisMethodImpl"></bean>
-    <bean id="contradiction" class="com.calclogic.proof.ContradictionMethodImpl"></bean>
-    <bean id="counterReciprocal" class="com.calclogic.proof.CounterReciprocalMethodImpl"></bean>
-    <bean id="deduction" class="com.calclogic.proof.DeductionMethodImpl"></bean>
-    <bean id="modusPonens" class="com.calclogic.proof.ModusPonensMethodImpl"></bean>
-    <bean id="equanimityFL" class="com.calclogic.proof.EquanimityFromLeftMethodImpl"></bean>
-    <bean id="equanimityFR" class="com.calclogic.proof.EquanimityFromRightMethodImpl"></bean>
-    <bean id="directMethodFS" class="com.calclogic.proof.DirectMethodFromStatementImpl"></bean>
-    <bean id="directMethodFT" class="com.calclogic.proof.DirectMethodFromTheoremImpl"></bean>
-    <bean id="equalityToOp" class="com.calclogic.proof.EqualityToOperatorImpl"></bean>
-    <bean id="operatorToEq" class="com.calclogic.proof.OperatorToEqualityImpl"></bean>
-    <bean id="equalityToEq" class="com.calclogic.proof.EqualityToEqualityOperatorImpl"></bean>
-    <bean id="mutualImplication" class="com.calclogic.proof.MutualImplicationMethodImpl"></bean>
-    <bean id="generalization" class="com.calclogic.proof.GeneralizationImpl"></bean>
-    <bean id="witness" class="com.calclogic.proof.WitnessMethodImpl"></bean>
-    <bean id="startingFromLeft" class="com.calclogic.proof.StartingFromLeftMethodImpl"></bean>
-    <bean id="startingFromRight" class="com.calclogic.proof.StartingFromRightMethodImpl"></bean>
-    <bean id="weakeningStrengtheningR" class="com.calclogic.proof.WeakeningStrengtheningRightMethodImpl"></bean>
-    <bean id="transitivityFL" class="com.calclogic.proof.TransitivityFromLeftMethodImpl"></bean>
-    <bean id="transitivityFR" class="com.calclogic.proof.TransitivityFromRightMethodImpl"></bean>
-    <bean id="weakeningStrengtheningL" class="com.calclogic.proof.WeakeningStrengtheningLeftMethodImpl"></bean>
-    <bean id="staticContextInitializer" class="com.calclogic.lambdacalculo.StaticContextInitializer"></bean>
+    <!-- Decoupled CalcLogic Kernel SPI Adapters -->
+    <bean id="legacySymbolRegistry" class="com.calclogic.adapter.LegacySymbolRegistryAdapter" />
+    <bean id="legacyTheoremRegistry" class="com.calclogic.adapter.LegacyTheoremRegistryAdapter" />
+    <bean id="legacyAbbreviationRegistry" class="com.calclogic.adapter.LegacyAbbreviationRegistryAdapter" />
+    <bean id="legacyMetatheoremRegistry" class="com.calclogic.adapter.LegacyMetatheoremRegistryAdapter" />
+    <bean id="legacyTheoryContext" class="com.calclogic.adapter.LegacyTheoryContext" />
+
+    <!-- Decoupled Kernel Proof Engine (all 23 methods wired without Spring DI) -->
+    <bean id="crudOp" class="org.calclogic.kernel.proof.CrudOperationsImpl">
+        <constructor-arg ref="legacySymbolRegistry" />
+        <constructor-arg ref="legacyTheoremRegistry" />
+    </bean>
  
     <tx:annotation-driven />
     <bean id="transactionManager"

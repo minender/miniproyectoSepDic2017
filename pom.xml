@@ -463,6 +463,13 @@
     <version>1.3.2</version>
   </dependency>
 
+  <!-- Decoupled CalcLogic Kernel (TCB + Proof Methods, Java 8 compatible) -->
+  <dependency>
+    <groupId>org.calclogic</groupId>
+    <artifactId>calclogic-kernel-proof</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </dependency>
+
 </dependencies>
   
   
