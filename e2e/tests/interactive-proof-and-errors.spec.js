@@ -75,8 +75,11 @@ test.describe('CalcLogic Interactive Proofs & Kernel Diagnostics E2E', () => {
     page.on('dialog', (d) => d.accept().catch(() => {}));
 
     await login(page);
-    await page.goto(`infer/${USERNAME}/3.76.a`, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => Boolean(window.MathJax && window.MathJax.Hub), { timeout: 10000 }).catch(() => {});
+    await page.goto(`infer/${USERNAME}/3.76.a`, { waitUntil: 'load' });
+    await page.waitForFunction(
+      () => Boolean(window.MathJax && window.MathJax.Hub && window.MathJax.Hub.getAllJax().length > 0),
+      { timeout: 15000 }
+    ).catch(() => {});
 
     // Ensure we start from method selection
     await stepBackToMethodSelection(page);
@@ -89,7 +92,9 @@ test.describe('CalcLogic Interactive Proofs & Kernel Diagnostics E2E', () => {
     await expect(page.locator('#inferForm')).toBeVisible({ timeout: 10000 });
     await page.waitForFunction(() => window.buttonsEnabled === true, { timeout: 5000 }).catch(() => {});
 
-    // Set an unrelated statement ST-3.1 (Associativity of ===) with empty substitution/Leibniz, and click Infer
+    // Click Clean button to reset Leibniz/Substitution inputs via UI, then set ST-3.1
+    await page.locator('#BtnLimpiar').click();
+    await page.waitForTimeout(300);
     await page.evaluate(() => {
       window.buttonsEnabled = true;
       document.getElementById('nStatement_id').value = 'ST-3.1';

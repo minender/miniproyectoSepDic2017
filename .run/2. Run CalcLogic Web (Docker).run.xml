@@ -1,0 +1,17 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="2. Run CalcLogic Web (Docker)" type="ShConfigurationType" factoryName="Shell Script">
+    <option name="SCRIPT_TEXT" value="docker start calclogic-db; docker restart calclogic-web; Write-Host 'Waiting for Tomcat on http://localhost:8080/CalcLogic/ ...'; for ($i=0; $i -lt 30; $i++) { try { $code = (Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:8080/CalcLogic/' -TimeoutSec 2).StatusCode; if ($code -eq 200) { Write-Host 'CalcLogic is UP at http://localhost:8080/CalcLogic/'; break } } catch { Start-Sleep -Seconds 2 } }; docker logs --tail 40 -f calclogic-web" />
+    <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
+    <option name="SCRIPT_PATH" value="" />
+    <option name="SCRIPT_OPTIONS" value="" />
+    <option name="INDEPENDENT_SCRIPT_WORKING_DIRECTORY" value="false" />
+    <option name="SCRIPT_WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="INDEPENDENT_INTERPRETER_PATH" value="true" />
+    <option name="INTERPRETER_PATH" value="powershell.exe" />
+    <option name="INTERPRETER_OPTIONS" value="-NoProfile -Command" />
+    <option name="EXECUTE_IN_TERMINAL" value="true" />
+    <option name="EXECUTE_SCRIPT_FILE" value="false" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>

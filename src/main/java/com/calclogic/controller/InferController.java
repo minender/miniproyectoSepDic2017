@@ -551,16 +551,30 @@ public class InferController {
         // CREATE THE INSTANTIATION
         ArrayList<Object> arr = null;
         if (!instanciacion.equals("")){
-            arr=TermUtilities.instanciate(instanciacion, com.calclogic.adapter.LegacyAdapters.key(predicadoid), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
+            try {
+                arr = TermUtilities.instanciate(instanciacion, com.calclogic.adapter.LegacyAdapters.key(predicadoid), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
+            } catch (Exception e) {
+                String msg = e.getMessage() != null && !e.getMessage().trim().isEmpty() ? e.getMessage() : e.getClass().getSimpleName();
+                response.setKernelError("[E_PARSE] Invalid Substitution expression: " + msg);
+                response.generarHistorial(username, formula, nTeo, typedTerm, false, true, methodTmp, caseAnTmp);
+                return response;
+            }
         }
 
         // CREATE LEIBNIZ
         Term leibnizTerm = null;
         if (!leibniz.equals("")){
-            leibnizTerm =TermUtilities.lambda(leibniz, com.calclogic.adapter.LegacyAdapters.key(predicadoid), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
-            if ( ((Bracket)leibnizTerm).isIdFunction()) {
-                leibnizTerm = null;
-                leibniz = "";
+            try {
+                leibnizTerm = TermUtilities.lambda(leibniz, com.calclogic.adapter.LegacyAdapters.key(predicadoid), com.calclogic.adapter.LegacyAdapters.abbreviations(predicadoManager), com.calclogic.adapter.LegacyAdapters.symbols(simboloManager));
+                if (((Bracket) leibnizTerm).isIdFunction()) {
+                    leibnizTerm = null;
+                    leibniz = "";
+                }
+            } catch (Exception e) {
+                String msg = e.getMessage() != null && !e.getMessage().trim().isEmpty() ? e.getMessage() : e.getClass().getSimpleName();
+                response.setKernelError("[E_PARSE] Invalid Leibniz expression: " + msg);
+                response.generarHistorial(username, formula, nTeo, typedTerm, false, true, methodTmp, caseAnTmp);
+                return response;
             }
         }
         // CHECK formula pudiera ser una igualdad y pasar por equival trans usando arboles de derivacion
