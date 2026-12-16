@@ -20,6 +20,17 @@
         <name>Central Maven repository https</name>
         <url>https://repo.maven.apache.org/maven2</url>
       </repository>
+      <repository>
+        <id>github</id>
+        <name>GitHub CalcLogic Apache Maven Packages</name>
+        <url>https://maven.pkg.github.com/CalcLogic/calclogic-kernel</url>
+        <snapshots>
+          <enabled>true</enabled>
+        </snapshots>
+        <releases>
+          <enabled>true</enabled>
+        </releases>
+      </repository>
   </repositories>
   <properties>
     <org.springframework.version>4.3.18.RELEASE</org.springframework.version>
